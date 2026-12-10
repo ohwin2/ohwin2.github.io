@@ -103,15 +103,17 @@ body{margin:0;background:light-dark(#e9e5dc,#121018);color:var(--ink);font:16px/
 @keyframes flash{50%{background:#16246e;color:var(--sel)}}
 .slot{display:flex;justify-content:center;gap:10px;margin-top:14px}
 .slot span{width:min(220px,40%);height:12px;border-radius:3px;background:#3a3644;box-shadow:inset 0 3px 4px rgba(0,0,0,.6)}
-#note{display:none;position:absolute;inset:0;z-index:1;place-content:center;gap:14px;padding:24px;text-align:center;font:16px/1.6 var(--ko);color:#d7d9f5}
+#note{display:none;position:absolute;inset:0;z-index:1;place-content:safe center;overflow-y:auto;overscroll-behavior:contain;gap:14px;padding:24px;text-align:center;font:16px/1.6 var(--ko);color:#d7d9f5}
 #note p{margin:0}#note p:first-child{font:clamp(18px,3vw,26px) var(--px);color:var(--sel);animation:blink 1s steps(1) infinite}
-#note b{color:#fff}#note a{color:var(--sel)}#note .sm{font-size:13px;color:var(--dim)}
-.screen.note #note{display:grid}#retry{display:none}.screen.err #retry{display:inline-block}.screen.note #game{display:none!important}
-#game{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;z-index:1;background:#000}
+#note b{color:#fff}#note a{color:var(--sel);overflow-wrap:anywhere}#note .sm{font-size:13px;color:var(--dim)}
+.screen.note #note{display:grid}#rwrap{display:none}.screen.err #rwrap{display:block}
+#tip{color:#d6283b}.screen.note #game{display:none!important}
+#game{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;border:0;display:none;z-index:1;background:#000}
 .screen.play{padding:0;min-height:0}
 body:has(.console.playing){padding:clamp(4px,1.5vw,24px)}
 @media(max-height:520px){.console.playing{padding:8px 10px;border-radius:14px}.console.playing .brand{display:none}.console.playing .ctrl{margin-top:8px}}
 .screen.play #game{display:block}
+.screen.loading #game{visibility:hidden}
 .screen.play>.head,.screen.play>.wrap,.screen.play>.foot,.screen.play>#stars{display:none}
 .screen.play::after{opacity:.3}.screen.play::before{box-shadow:inset 0 0 36px rgba(0,0,0,.5)}
 .console:fullscreen{width:100%;height:100%;border-radius:0;display:flex;flex-direction:column;padding:10px;background:#1c1a23}
@@ -129,21 +131,21 @@ body:has(.console.playing){padding:clamp(4px,1.5vw,24px)}
 </style>
     <div class="foot"><span class="hint">↑↓ 선택 · ENTER 시작</span><span>숫자 1~7 바로 실행</span><span>© 2026 OHWIN2</span></div>
     <iframe id="game" title="게임 화면" allow="autoplay; fullscreen; gamepad" tabindex="0"></iframe>
-    <div class="note" id="note" role="alert"><p id="n1">INSERT COIN?</p><p id="n2"></p><p id="n3"><a id="nlink" href="https://ohwin2.github.io/" target="_blank" rel="noopener">ohwin2.github.io</a></p><p><button class="btn" id="retry" type="button">↻ 다시 시도</button></p><p class="sm">아래 ◀ 메뉴 또는 Esc로 돌아가기</p></div>
+    <div class="note" id="note" role="alert"><p id="n1">INSERT COIN?</p><p id="n2"></p><p id="n3"><a id="nlink" href="https://ohwin2.github.io/" target="_blank" rel="noopener">ohwin2.github.io</a></p><p id="rwrap"><button class="btn" id="retry" type="button">↻ 다시 시도</button></p><p class="sm">아래 ◀ 메뉴 또는 Esc로 돌아가기</p></div>
     <div class="flash" id="flash" role="status" aria-live="polite">LOADING...</div>
   </div>
   <div class="slot" aria-hidden="true"><span></span><span></span></div>
-  <div class="ctrl"><span class="now" id="now"></span><div><button class="btn" id="full" type="button">⛶ 전체화면</button><button class="btn red" id="menu" type="button">◀ 메뉴</button></div></div>
+  <div class="ctrl"><span class="now"><span id="now"></span> <span id="tip" role="status"></span></span><div><button class="btn" id="full" type="button">⛶ 전체화면</button><button class="btn red" id="menu" type="button">◀ 메뉴</button></div></div>
 </main>
 
 <script>
 {
 const GAMES=[
- {ko:'후드 모험가',en:'HOOD',url:'https://ohwin2.github.io/hood-adventure/',v:'MULTI',c:'#b49cff',g:'로그라이크',
+ {ko:'후드 모험가',en:'HOOD',url:'https://ohwin2.github.io/hood-adventure/',need:{h:620},v:'MULTI',c:'#b49cff',g:'로그라이크',
   d:'2D 픽셀 로그라이크 플랫포머예요. 스테이지를 깨며 코인을 모으고, 무기 상성을 읽어 몬스터를 잡고, 뽑기로 외모를 모아요. 멀티플레이 버전.',
   k:['←→ 이동','Space·↑ 점프','X·J 공격','B 뽑기'],
   p:['....8888....','...888888...','..888kk888..','..8kwkkwk8..','..8kkkkkk8..','...888888..7','..88888888.7','.888888888.7','.88888888.22','..888888....','..22..22....','..22..22....']},
- {ko:'좀비탱크',en:'ZOMBIE TANK',url:'https://ohwin2.github.io/zombie-tank/',v:'WEB',c:'#8fbf5a',g:'서바이벌',
+ {ko:'좀비탱크',en:'ZOMBIE TANK',url:'https://ohwin2.github.io/zombie-tank/',need:{h:760,hNarrow:920},v:'WEB',c:'#8fbf5a',g:'서바이벌',
   d:'쿼터뷰 좀비 서바이벌이에요. 탱크로 좀비 사이를 달리며 생존자를 줄줄이 태우고 중앙 대피소까지 구조해요. 조준과 사격은 자동.',
   k:['WASD·방향키 이동','Shift 부스터','P 일시정지'],
   p:['..zz........','..zr........','..zz........','....666.....','...666669999','...66666....','.6666666666.','.6z6z6z6z66.','.9999999999.','.9k9k9k9k9..','..99999999..','............']},
@@ -213,9 +215,39 @@ function fit(){
   if(document.fullscreenElement){sc.style.height='';return}
   const c=$('console'),above=sc.getBoundingClientRect().top-c.getBoundingClientRect().top,below=c.offsetHeight-above-sc.offsetHeight;
   const vh=window.visualViewport?visualViewport.height:innerHeight,pad=parseFloat(getComputedStyle(document.body).paddingTop)*2;
-  sc.style.height=Math.max(160,Math.min(menuH,Math.floor(vh-pad-above-below)))+'px';
-  const top=c.getBoundingClientRect().top+scrollY-pad/2;if(Math.abs(scrollY-top)>2)scrollTo(0,Math.max(0,top)); // 회전 뒤에도 게임기 맨 위로 맞춤
+  sc.style.height=Math.max(100,Math.min(menuH,Math.floor(vh-pad-above-below)))+'px';
+  const zoomed=window.visualViewport&&visualViewport.scale>1.01;
+  const top=c.getBoundingClientRect().top+scrollY-pad/2;if(!zoomed&&Math.abs(scrollY-top)>2)scrollTo(0,Math.max(0,top)); // 손가락으로 확대 중엔 스크롤 안 건드림 (LA-031) // 회전 뒤에도 게임기 맨 위로 맞춤
 }
+// 게임이 잘리지 않게: 게임마다 메뉴·설명 창이 들어가는 최소 높이(need)가 있으면,
+// 파란 화면이 그보다 작을 때 게임에는 큰 화면을 주고 통째로 축소해 맞춤 (비율 유지, 잘림 없음)
+const MAXW=1600; // 축소할 때 게임에 주는 화면 폭 상한 (너무 넓으면 캔버스가 커져 무거워짐, LA-029)
+function gameScale(g,bw,bh){ // 넓은 화면용·좁은 화면용 기준을 둘 다 따져 잘리지 않는 가장 큰 배율 (LA-025)
+  if(!g||!g.need||bw<=0||bh<=0)return 1;
+  const {h,hNarrow}=g.need;
+  if(!hNarrow)return Math.min(1,bh/h);
+  const wideK=Math.min(1,bh/h,bw/600),narrowK=Math.min(1,bh/hNarrow);
+  return Math.max(wideK,bw/narrowK<599?narrowK:0);
+}
+let lastK=1;
+function scaleGame(){
+  const f=$('game'),sc=$('screen'),g=cur>=0?GAMES[cur]:null;
+  const bw=sc.clientWidth,bh=sc.clientHeight,k=gameScale(g,bw,bh);
+  if(k<1){
+    const vw=Math.min(bw/k,MAXW),vh=bh/k;
+    f.style.width=vw+'px';f.style.height=vh+'px';f.style.left=((bw-vw*k)/2)+'px';f.style.transform='scale('+k+')';
+  }else{f.style.width='';f.style.height='';f.style.left='';f.style.transform=''}
+  f.dataset.scale=k.toFixed(3);
+  if(k<.5&&state!==ST.MENU&&!document.fullscreenElement&&lastK>=.5)tip('⛶ 전체화면으로 보면 더 커요');
+  lastK=k;
+}
+let tipT=null;
+function tip(m){$('tip').textContent=m;clearTimeout(tipT);tipT=setTimeout(()=>{$('tip').textContent=''},4000)} // 게임 이름은 그대로 두고 옆에 잠깐 표시 (LA-041)
+// 화면·위쪽 줄·아래 버튼 줄 크기가 바뀌면 한 프레임에 한 번 fit → scaleGame (LA-026·030)
+let layoutRAF=0;
+function scheduleLayout(){if(layoutRAF)return;layoutRAF=requestAnimationFrame(()=>{layoutRAF=0;fit();scaleGame()})}
+const layoutRO=new ResizeObserver(scheduleLayout);
+[$('screen'),document.querySelector('.ctrl'),document.querySelector('.brand')].forEach(el=>layoutRO.observe(el));
 function enterScreen(){
   const sc=$('screen');
   if(!sc.classList.contains('play'))menuH=sc.offsetHeight;
@@ -235,37 +267,48 @@ function launch(e,i){
 function play(i){
   const g=GAMES[i],t=++token;
   clearTimeout(timer);clearTimeout(loadTimer);
-  enterScreen();state=ST.LOADING;setNow(i);
+  setNow(i);state=ST.LOADING;enterScreen();scaleGame(); // 이름을 먼저 넣고 높이 계산 (LA-026)
+  deactivate(); // 이전 게임은 바로 끄고 입력도 막음 (LA-032·040)
+  $('screen').classList.add('loading');
   $('screen').setAttribute('aria-busy','true');$('flash').textContent='LOADING...';$('flash').classList.add('on');
   timer=setTimeout(()=>{
     if(t!==token)return; // 그 사이 메뉴로 갔거나 다른 게임을 골랐으면 버림 (LA-001)
     const f=$('game');
+    const want=new URL(g.url,location.href);
     f.onload=()=>{
       if(t!==token||state!==ST.LOADING)return;
-      let href='',title='';try{href=f.contentWindow.location.href;title=f.contentDocument.title+' '+(f.contentDocument.body?f.contentDocument.body.innerText.slice(0,200):'')}catch(err){}
-      if(href==='about:blank')return;
+      let at=null,title='';
+      try{at=new URL(f.contentWindow.location.href);title=f.contentDocument.title}
+      catch(err){clearTimeout(loadTimer);showError(i,'게임 페이지를 열 수 없어요.');return} // 다른 곳으로 넘어감 (LA-038)
+      if(at.href==='about:blank')return;
+      if(at.origin!==want.origin||at.pathname!==want.pathname)return; // 요청한 게임 문서가 아니면 무시 (LA-033)
       clearTimeout(loadTimer);
-      if(/not found|error code: 404|^\s*404/i.test(title)){showError(i,'게임 페이지를 찾지 못했어요 (404).');return} // (LA-006)
-      state=ST.PLAYING;$('flash').classList.remove('on');$('screen').removeAttribute('aria-busy');
+      if(/not found|^\s*404|^error response$/i.test(title)){showError(i,'게임 페이지를 찾지 못했어요 (404).');return} // 제목만 봄 (LA-037)
+      state=ST.PLAYING;$('flash').classList.remove('on');$('screen').classList.remove('loading');$('screen').removeAttribute('aria-busy');
+      f.inert=false;f.tabIndex=0;
       try{f.contentWindow.focus()}catch(err){}f.focus();
     };
     nav(f,g.url);
     loadTimer=setTimeout(()=>{if(t===token&&state===ST.LOADING)showError(i,'15초 동안 게임을 불러오지 못했어요.')},15000);
   },450);
 }
+function deactivate(){
+  const f=$('game');f.onload=null;f.inert=true;f.tabIndex=-1;nav(f,'about:blank');
+  $('menu').focus({preventScroll:true});
+}
 function fillNote(head,body,url){
   $('n1').textContent=head;$('n2').textContent=body;
   const a=$('nlink');a.href=url;a.textContent=url.replace('https://','');
 }
 function showNotice(i){
-  token++;enterScreen();state=ST.NOTICE;setNow(i);
+  token++;setNow(i);state=ST.NOTICE;enterScreen();
   $('screen').classList.add('note');
   fillNote('INSERT COIN?',GAMES[i].ko+' '+GAMES[i].en+'은(는) 이 미리보기 화면에서는 실행할 수 없어요. 실제 사이트에서는 이 파란 화면 안에서 바로 실행돼요.','https://ohwin2.github.io/#play-'+slug(GAMES[i]));
   $('menu').focus({preventScroll:true});
 }
 function showError(i,msg){
   token++;clearTimeout(loadTimer);state=ST.ERROR;
-  const f=$('game');f.onload=null;nav(f,'about:blank');
+  deactivate();$('screen').classList.remove('loading');
   $('flash').classList.remove('on');$('screen').removeAttribute('aria-busy');$('screen').classList.add('note','err');
   fillNote('GAME OVER?',msg+' 인터넷 연결을 확인하고 다시 시도해 주세요.',GAMES[i].url);
   $('retry').focus({preventScroll:true});
@@ -274,21 +317,26 @@ function showError(i,msg){
 function nav(f,u){try{f.contentWindow.location.replace(u)}catch(err){f.src=u}}
 function toMenu(){ // 몇 번 불러도 같은 결과 (LA-001·005)
   token++;clearTimeout(timer);clearTimeout(loadTimer);sndT.forEach(clearTimeout);
-  const was=state;state=ST.MENU;cur=-1;returning=false;
-  const f=$('game');f.onload=null;if(was!==ST.MENU)nav(f,'about:blank');
+  const was=state;state=ST.MENU;cur=-1;cancelReturn();
+  const f=$('game');f.onload=null;f.inert=false;f.tabIndex=0;if(was!==ST.MENU)nav(f,'about:blank');
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
-  const sc=$('screen');sc.classList.remove('play','note','err');sc.style.height='';sc.removeAttribute('aria-busy');
-  $('console').classList.remove('playing');$('flash').classList.remove('on');
+  const sc=$('screen');sc.classList.remove('play','note','err','loading');sc.style.height='';sc.removeAttribute('aria-busy');
+  $('console').classList.remove('playing');$('flash').classList.remove('on');scaleGame();
   if(was!==ST.MENU){links[sel].focus({preventScroll:true});links[sel].scrollIntoView({block:'nearest'});beep(392,.08)}
 }
 // 메뉴로: 통합팩이 만든 방문 기록이면 뒤로 가기, 주소로 바로 들어왔으면 주소만 정리 (LA-004)
+let retT=null,retTok=0;
+function cancelReturn(){retTok++;clearTimeout(retT);retT=null;returning=false}
+function cleanURL(){if(!location.hash)return;try{history.replaceState(null,'',location.pathname+location.search)}catch(err){}} // 미리보기 안에서도 시도 (LA-036)
 function requestMenu(){
   if(returning)return;
-  if(!framed&&history.state&&history.state.launcher){returning=true;history.back();setTimeout(()=>{if(returning)toMenu()},700)}
-  else{if(!framed&&location.hash)history.replaceState(null,'',location.pathname+location.search);toMenu()}
+  if(!framed&&history.state&&history.state.launcher&&history.length>1){
+    returning=true;const t=++retTok;history.back();
+    retT=setTimeout(()=>{if(t===retTok&&returning){cleanURL();toMenu()}},700); // 뒤로 가기가 안 먹었을 때도 주소까지 정리 (LA-034·035)
+  }else{cleanURL();toMenu()}
 }
 function fromHash(){ // 주소가 바뀌면 그 게임으로 (LA-003)
-  returning=false;
+  cancelReturn();
   const i=hashIndex();
   if(i<0){toMenu();return}
   if(i===cur&&state!==ST.MENU)return;
@@ -307,13 +355,13 @@ const fs=document.fullscreenEnabled&&$('console').requestFullscreen;
 if(!fs)$('full').hidden=true; // 전체화면을 못 쓰는 브라우저에선 버튼 숨김 (LA-016)
 $('full').addEventListener('click',()=>{ // 아래 버튼까지 함께 전체화면 (LA-015)
   const p=document.fullscreenElement?document.exitFullscreen():$('console').requestFullscreen();
-  p.catch(()=>{$('now').textContent='이 브라우저에선 전체화면을 쓸 수 없어요'});
+  p.catch(()=>tip('이 브라우저에선 전체화면을 쓸 수 없어요'));
 });
 document.addEventListener('fullscreenchange',()=>{
   $('full').textContent=document.fullscreenElement?'⛶ 전체화면 끄기':'⛶ 전체화면';
-  fit();if(state===ST.PLAYING){try{$('game').contentWindow.focus()}catch(err){}}
+  scheduleLayout();if(state===ST.PLAYING){try{$('game').contentWindow.focus()}catch(err){}}
 });
-addEventListener('resize',fit);if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+addEventListener('resize',scheduleLayout);if(window.visualViewport)visualViewport.addEventListener('resize',scheduleLayout);
 links.forEach(a=>{
   const i=+a.dataset.i;
   a.addEventListener('mouseenter',()=>{if(state!==ST.MENU)return;if(i!==sel)show(i,true);a.focus({preventScroll:true})}); // 마우스와 키보드 선택을 하나로 (LA-007)
@@ -333,7 +381,8 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'||e.key==='s'||e.key==='S')move(1);
   else if(e.key==='ArrowUp'||e.key==='w'||e.key==='W')move(-1);
   else if(e.key==='Enter'||e.key===' '){
-    if(document.activeElement===$('go')||(document.activeElement&&document.activeElement.tagName==='BUTTON'))return;
+    if(document.activeElement===$('go')){if(e.key===' '){e.preventDefault();launch(null,sel)}return} // 링크는 Space로 안 눌려서 직접 (LA-039)
+    if(document.activeElement&&document.activeElement.tagName==='BUTTON')return;
     e.preventDefault();const k=links.indexOf(document.activeElement);launch(null,k>=0?k:sel);
   }
   else if(/^[1-9]$/.test(e.key)&&+e.key<=GAMES.length){e.preventDefault();launch(null,+e.key-1)}
