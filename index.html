@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>케쥬얼 통합팩 7 IN 1</title>
+<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 일곱 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+/* VOICE: 오락실·패밀리 게임기 통합팩, 신나고 살짝 촌스러운 8비트
+   IDEA: 99 in 1 카트리지를 꽂으면 뜨는 게임 선택 화면
+   PICTURE: 브라운관 화면 속 게임 목록 + 선택한 게임의 큰 픽셀 아이콘
+   COLOUR and TYPE: 깊은 남색 화면, 흰 글자, 노랑 커서, 게임마다 고유색 / Galmuri11 + Press Start 2P
+   LAYOUT: 회색 게임기 몸체 안 화면, 왼쪽 목록·오른쪽 미리보기, 600px 아래는 위아래로 */
+:root{color-scheme:light dark;--case:light-dark(#c9c6bd,#2a2833);--case2:light-dark(#a9a59a,#1c1a23);--scr:#0b1446;--ink:#f4f1ff;--dim:#8d93c9;--sel:#ffd23f;--px:"Press Start 2P","Galmuri11",monospace;--ko:"Galmuri11","Galmuri9",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:light-dark(#e9e5dc,#121018);color:var(--ink);font:16px/1.55 var(--ko);overflow-x:clip;display:grid;place-items:center;padding:clamp(8px,3vw,36px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.console{width:min(1080px,100%);background:linear-gradient(180deg,var(--case),var(--case2));border-radius:22px 22px 40px 40px;padding:clamp(12px,2.4vw,28px);box-shadow:0 2px 0 rgba(255,255,255,.35) inset,0 -6px 0 rgba(0,0,0,.18) inset,0 24px 50px rgba(0,0,0,.35)}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 6px 12px;color:light-dark(#4a4656,#a19cb4);font:10px/1.4 var(--px)}
+.brand b{color:#d6283b;font-size:12px}
+.led{display:inline-flex;align-items:center;gap:8px}
+.led i{width:10px;height:10px;border-radius:50%;background:#ff3048;box-shadow:0 0 8px #ff3048;animation:led 2.4s infinite}
+@keyframes led{50%{opacity:.55}}
+.screen{position:relative;background:radial-gradient(120% 90% at 50% 40%,#16246e,var(--scr) 70%);border-radius:16px;border:6px solid #08081a;overflow:hidden;padding:clamp(16px,3vw,34px);min-height:min(620px,82vh)}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.screen::before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px rgba(0,0,0,.65);z-index:2}
+#stars{position:absolute;inset:0;width:100%;height:100%;opacity:.7}
+</style>
+<main class="console">
+  <div class="brand"><span class="led"><i></i>POWER</span><span><b>OHWIN</b> ENTERTAINMENT SYSTEM</span></div>
+  <div class="screen" id="screen">
+    <canvas id="stars" aria-hidden="true"></canvas>
+
+<style>
+.head{position:relative;z-index:1;text-align:center;margin-bottom:clamp(14px,2.4vw,26px)}
+.head h1{margin:0;font:clamp(20px,3.6vw,34px)/1.15 var(--px);color:#fff;text-shadow:3px 3px 0 #d6283b,6px 6px 0 #071030;letter-spacing:1px}
+.head h1 span{color:var(--sel)}
+.head p{margin:12px 0 0;font:15px/1.4 var(--ko);color:var(--dim)}
+</style>
+    <header class="head">
+      <h1>CASUAL <span>7</span> IN 1</h1>
+      <p>케쥬얼 통합팩 · 게임을 골라 주세요</p>
+    </header>
+
+<style>
+.wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(14px,3vw,34px);align-items:stretch}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px;align-content:start}
+.list a{display:grid;grid-template-columns:28px 34px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:50px;padding:8px 12px;color:var(--ink);text-decoration:none;border:2px solid transparent;border-radius:6px;outline:none}
+.list a .cur{font:14px var(--px);color:var(--sel);visibility:hidden;animation:blink .7s steps(1) infinite}
+.list a .no{font:11px var(--px);color:var(--dim)}
+.list a .nm{font:17px/1.3 var(--ko);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list a .nm small{font:9px var(--px);color:var(--c);margin-left:8px}
+.list a .vr{font:10px var(--px);color:var(--dim)}
+.list a.on{background:rgba(255,210,63,.1);border-color:var(--sel)}
+.list a.on .cur{visibility:visible}
+.list a.on .nm{color:var(--sel)}
+.list a:focus-visible{border-color:#fff}
+@keyframes blink{50%{opacity:0}}
+.prev{border:3px solid #2a3a9a;border-radius:8px;background:rgba(3,8,40,.55);padding:18px;display:grid;grid-template-rows:auto auto 1fr auto;gap:12px;min-height:360px}
+.art{display:grid;place-items:center;height:170px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 2px,transparent 2px 16px),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,transparent 2px 16px);border-radius:4px;position:relative}
+.art svg{width:136px;height:136px;image-rendering:pixelated;animation:bob 1.2s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.art .tag{position:absolute;left:8px;top:8px;font:9px var(--px);padding:5px 7px;background:var(--c);color:#0b1446;border-radius:3px}
+.ttl{margin:0;font:22px/1.25 var(--ko);color:#fff}
+.ttl span{display:block;font:12px/1.6 var(--px);color:var(--c)}
+.desc{margin:0;font:15px/1.6 var(--ko);color:#d7d9f5}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.keys li{font:12px/1 var(--ko);color:#c7cbef;padding:7px 9px;border:2px solid #2a3a9a;border-radius:4px}
+.go{display:flex;justify-content:center;align-items:center;min-height:48px;font:13px var(--px);color:#0b1446;background:var(--sel);border:0;border-radius:4px;box-shadow:0 4px 0 #b88a00;text-decoration:none;cursor:pointer}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #b88a00}
+.go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:720px){.wrap{grid-template-columns:minmax(0,1fr)}.prev{min-height:0;grid-template-rows:auto}.art{height:130px}.art svg{width:104px;height:104px}}
+@media(max-width:420px){.list a{grid-template-columns:20px 26px minmax(0,1fr);gap:8px}.list a .vr{display:none}.list a .nm small{display:none}}
+</style>
+    <div class="wrap">
+      <ol class="list" id="list" aria-label="게임 목록"></ol>
+      <section class="prev" id="prev" aria-live="polite">
+        <div class="art"><span class="tag" id="ptag"></span><svg id="pic" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"></svg></div>
+        <h2 class="ttl" id="pttl"></h2>
+        <div>
+          <p class="desc" id="pdesc"></p>
+        </div>
+        <div style="display:grid;gap:12px">
+          <ul class="keys" id="pkeys"></ul>
+          <a class="go" id="go" href="#">▶ PRESS START</a>
+        </div>
+      </section>
+    </div>
+
+<style>
+.foot{position:relative;z-index:1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-top:clamp(14px,2.4vw,24px);font:10px/1.6 var(--px);color:var(--dim)}
+.foot .hint{color:#fff;animation:blink 1.2s steps(1) infinite}
+.flash{position:absolute;inset:0;z-index:3;display:none;place-items:center;background:#000;font:16px var(--px);color:#fff}
+.flash.on{display:grid;animation:flash .15s steps(1) 3}
+@keyframes flash{50%{background:#fff;color:#000}}
+.slot{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.slot span{width:min(220px,40%);height:12px;border-radius:3px;background:#3a3644;box-shadow:inset 0 3px 4px rgba(0,0,0,.6)}
+</style>
+    <div class="foot"><span class="hint">↑↓ 선택 · ENTER 시작</span><span>숫자 1~7 바로 실행</span><span>© 2026 OHWIN2</span></div>
+    <div class="flash" id="flash">LOADING...</div>
+  </div>
+  <div class="slot" aria-hidden="true"><span></span><span></span></div>
+</main>
+
+<script>
+{
+const GAMES=[
+ {ko:'후드 모험가',en:'HOOD',url:'https://ohwin2.github.io/hood-adventure/',v:'MULTI',c:'#b49cff',g:'로그라이크',
+  d:'2D 픽셀 로그라이크 플랫포머예요. 스테이지를 깨며 코인을 모으고, 무기 상성을 읽어 몬스터를 잡고, 뽑기로 외모를 모아요. 멀티플레이 버전.',
+  k:['←→ 이동','Space·↑ 점프','X·J 공격','B 뽑기'],
+  p:['....8888....','...888888...','..888kk888..','..8kwkkwk8..','..8kkkkkk8..','...888888..7','..88888888.7','.888888888.7','.88888888.22','..888888....','..22..22....','..22..22....']},
+ {ko:'좀비탱크',en:'ZOMBIE TANK',url:'https://ohwin2.github.io/zombie-tank/',v:'WEB',c:'#8fbf5a',g:'서바이벌',
+  d:'쿼터뷰 좀비 서바이벌이에요. 탱크로 좀비 사이를 달리며 생존자를 줄줄이 태우고 중앙 대피소까지 구조해요. 조준과 사격은 자동.',
+  k:['WASD·방향키 이동','Shift 부스터','P 일시정지'],
+  p:['..zz........','..zr........','..zz........','....666.....','...666669999','...66666....','.6666666666.','.6z6z6z6z66.','.9999999999.','.9k9k9k9k9..','..99999999..','............']},
+ {ko:'튕겨내',en:'PARRY',url:'https://ohwin2.github.io/parry/',v:'v0.9.2',c:'#5ad1ff',g:'아케이드',
+  d:'코어를 방패로 지키면서 날아온 탄을 닿기 직전에 쳐서 쏜 적에게 되돌려 보내고, 판 안에서 레벨 업해 보스를 쓰러뜨려요.',
+  k:['마우스·방향키 조준','클릭·Space 튕겨내기','Shift 스킬'],
+  p:['....5555....','...555555...','..55777755..','..57777775..','..57777775..','..57777775..','..55777755..','...557755...','....5555....','.....55.....','............','............']},
+ {ko:'빵빵',en:'PUFF',url:'https://ohwin2.github.io/puff/',v:'v0.7',c:'#ff7eb6',g:'타이밍',
+  d:'누르고 있으면 풍선이 부풀어요. 흔들리고 금이 가기 시작한 터지기 직전에 뗄수록 배율이 높아져요.',
+  k:['누르고 있기: 부풀리기','떼기: 점수 확정'],
+  p:['....3333....','...333333...','..33w33333..','..3w333333..','..33333333..','..33.33.33..','..33333333..','...333333...','....3333....','.....33.....','.....7......','....7.......']},
+ {ko:'반동',en:'KICKSHOT',url:'https://ohwin2.github.io/kickshot/',v:'v0.7.1',c:'#ff9f43',g:'핀볼 슈팅',
+  d:'쏜 반대쪽으로 날아가는 반동으로 움직이며 적을 잡아 스테이지를 넘고, 14스테이지 끝의 보스를 쓰러뜨려요.',
+  k:['방향키·클릭: 사격','반대로 튕겨 이동','1·2·3 카드'],
+  p:['........1...','.......1.1..','........1...','............','...4444.....','..44ww44....','..4w4444....','..444444.2..','..444444.22.','...4444..222','............','............']},
+ {ko:'쏙',en:'SLIDE',url:'https://ohwin2.github.io/slide/',v:'v0.4.1',c:'#7be07b',g:'퍼즐',
+  d:'내려오는 격자에서 길이 열린 화살표 블록을 탭해 쏙 빼내요. 방금 열린 블록을 이어 빼면 연쇄, 바닥선에 닿으면 끝.',
+  k:['클릭·탭: 블록 빼기','Q·W·E 아이템','1·2·3 카드'],
+  p:['............','.6666.8888..','.6w66.8w88..','.66w6.88w8..','.6666.8888..','............','.88888888...','.8www88888..','.8888w8888..','.88888888...','............','............']},
+ {ko:'통통',en:'BOUNCE',url:'https://ohwin2.github.io/bounce/',v:'v0.9.1',c:'#ffd23f',g:'저글링',
+  d:'좌우로만 움직이는 통통이로 떨어지는 숫자 공을 받아 올리고, 숫자를 0으로 만들어 연달아 터뜨려요.',
+  k:['←→·끌기: 이동','가운데로 받으면 PERFECT'],
+  p:['...333......','..33w33.....','..3w3333....','..333333.4..','...3333.444.','.........4..','............','............','............','.9999999999.','.99222222.99','.9999999999.']}
+];
+const PAL={1:'#ffd23f',2:'#ff9f43',3:'#ff6b9d',4:'#ff9f43',5:'#5ad1ff',6:'#7be07b',7:'#e9f6ff',8:'#9b8cff',9:'#c9c6bd',w:'#ffffff',k:'#1a1430',r:'#d6283b',z:'#8fbf5a'};
+const $=id=>document.getElementById(id);
+const list=$('list');
+list.innerHTML=GAMES.map((g,i)=>`<li><a href="${g.url}" data-i="${i}" style="--c:${g.c}"><span class="cur">▶</span><span class="no">${String(i+1).padStart(2,'0')}</span><span class="nm">${g.ko}<small>${g.en}</small></span><span class="vr">${g.v}</span></a></li>`).join('');
+const links=[...list.querySelectorAll('a')];
+let sel=0;
+try{const s=+localStorage.getItem('casualpack_sel');if(s>=0&&s<GAMES.length)sel=s}catch(e){}
+
+let ac=null;
+function beep(f,t=.06,type='square',v=.05){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=f;
+    gn.gain.setValueAtTime(v,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t);
+    o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch(e){}
+}
+function pix(rows){
+  let s='';rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(PAL[ch])s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[ch]}"/>`}));return s;
+}
+function show(i,sound){
+  sel=(i+GAMES.length)%GAMES.length;const g=GAMES[sel];
+  links.forEach((a,j)=>{a.classList.toggle('on',j===sel);a.setAttribute('aria-current',j===sel?'true':'false')});
+  const pv=$('prev');pv.style.setProperty('--c',g.c);
+  $('pic').innerHTML=pix(g.p);
+  $('ptag').textContent=g.g;
+  $('pttl').innerHTML='';const t=document.createElement('span');t.textContent=g.en+' · '+g.v;$('pttl').append(t,document.createTextNode(g.ko+' '+g.en));
+  $('pdesc').textContent=g.d;
+  $('pkeys').innerHTML=g.k.map(x=>`<li>${x}</li>`).join('');
+  const go=$('go');go.href=g.url;go.setAttribute('aria-label',g.ko+' '+g.en+' 시작');
+  try{localStorage.setItem('casualpack_sel',sel)}catch(e){}
+  if(sound)beep(660);
+}
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function launch(e){
+  const g=GAMES[sel];
+  beep(523,.08);setTimeout(()=>beep(784,.12),80);setTimeout(()=>beep(1047,.18),160);
+  if(framed){return} // 액자(미리보기) 안에서는 링크 기본 동작으로 새 창에서 엶
+  if(e)e.preventDefault();
+  $('flash').classList.add('on');
+  setTimeout(()=>{location.href=g.url},520);
+}
+links.forEach(a=>{
+  a.addEventListener('mouseenter',()=>{const i=+a.dataset.i;if(i!==sel)show(i,true)});
+  a.addEventListener('focus',()=>{const i=+a.dataset.i;if(i!==sel)show(i,true)});
+  a.addEventListener('click',e=>{const i=+a.dataset.i;if(i!==sel){show(i,true)}launch(e)});
+});
+$('go').addEventListener('click',launch);
+document.addEventListener('keydown',e=>{
+  if(e.repeat&&(e.key==='Enter'||e.key===' '))return;
+  if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){e.preventDefault();show(sel+1,true);links[sel].focus({preventScroll:true})}
+  else if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){e.preventDefault();show(sel-1,true);links[sel].focus({preventScroll:true})}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();show(sel);if(framed)links[sel].click();else launch()}
+  else if(/^[1-9]$/.test(e.key)&&+e.key<=GAMES.length){show(+e.key-1,true);if(framed)links[sel].click();else launch()}
+});
+window.addEventListener('pageshow',()=>$('flash').classList.remove('on'));
+show(sel);
+
+const cv=$('stars'),cx=cv.getContext('2d');let st=[];
+function size(){const r=cv.getBoundingClientRect();cv.width=r.width;cv.height=r.height;st=Array.from({length:Math.round(r.width*r.height/5000)},()=>({x:Math.random()*r.width,y:Math.random()*r.height,s:Math.random()<.2?2:1,v:.2+Math.random()*.6}))}
+const ro=new ResizeObserver(size);ro.observe(cv);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function tick(){cx.clearRect(0,0,cv.width,cv.height);for(const p of st){if(!still){p.y+=p.v;if(p.y>cv.height){p.y=0;p.x=Math.random()*cv.width}}cx.fillStyle=p.s>1?'#ffd23f':'#9fb0ff';cx.fillRect(p.x|0,p.y|0,p.s,p.s)}requestAnimationFrame(tick)}
+size();tick();
+}
+</script>
+</body>
+</html>
