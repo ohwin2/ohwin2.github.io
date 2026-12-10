@@ -34,7 +34,7 @@ body{margin:0;background:light-dark(#e9e5dc,#121018);color:var(--ink);font:16px/
 .screen::before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px rgba(0,0,0,.65);z-index:2}
 #stars{position:absolute;inset:0;width:100%;height:100%;opacity:.7}
 </style>
-<main class="console">
+<main class="console" id="console">
   <div class="brand"><span class="led"><i></i>POWER</span><span><b>OHWIN</b> ENTERTAINMENT SYSTEM</span></div>
   <div class="screen" id="screen">
     <canvas id="stars" aria-hidden="true"></canvas>
@@ -103,11 +103,34 @@ body{margin:0;background:light-dark(#e9e5dc,#121018);color:var(--ink);font:16px/
 @keyframes flash{50%{background:#fff;color:#000}}
 .slot{display:flex;justify-content:center;gap:10px;margin-top:14px}
 .slot span{width:min(220px,40%);height:12px;border-radius:3px;background:#3a3644;box-shadow:inset 0 3px 4px rgba(0,0,0,.6)}
+#note{display:none;position:absolute;inset:0;z-index:1;place-content:center;gap:14px;padding:24px;text-align:center;font:16px/1.6 var(--ko);color:#d7d9f5}
+#note p{margin:0}#note p:first-child{font:clamp(18px,3vw,26px) var(--px);color:var(--sel);animation:blink 1s steps(1) infinite}
+#note b{color:#fff}#note a{color:var(--sel)}#note .sm{font-size:13px;color:var(--dim)}
+.screen.note #note{display:grid}.screen.note #game{display:none!important}
+#game{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;z-index:1;background:#000}
+.screen.play{padding:0}
+.screen.play #game{display:block}
+.screen.play>.head,.screen.play>.wrap,.screen.play>.foot,.screen.play>#stars{display:none}
+.screen.play::after{opacity:.3}.screen.play::before{box-shadow:inset 0 0 36px rgba(0,0,0,.5)}
+.screen:fullscreen{height:100%;border:0;border-radius:0}
+.ctrl{display:none;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.console.playing .ctrl{display:flex}.console.playing .slot{display:none}
+.ctrl .now{font:10px/1.4 var(--px);color:light-dark(#4a4656,#a19cb4)}
+.ctrl .now b{color:#d6283b}
+.ctrl div{display:flex;gap:10px}
+.btn{min-height:44px;padding:0 16px;font:10px var(--px);color:#f4f1ff;background:#3a3644;border:0;border-radius:22px;box-shadow:0 4px 0 #1c1a23;cursor:pointer}
+.btn.red{background:#d6283b;box-shadow:0 4px 0 #8a1020}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1c1a23}
+.btn:focus-visible{outline:3px solid var(--sel);outline-offset:3px}
+
 </style>
     <div class="foot"><span class="hint">↑↓ 선택 · ENTER 시작</span><span>숫자 1~7 바로 실행</span><span>© 2026 OHWIN2</span></div>
+    <iframe id="game" title="게임 화면" allow="autoplay; fullscreen; gamepad" tabindex="0"></iframe>
+    <div class="note" id="note"><p>INSERT COIN?</p><p><b></b>은(는)<br>이 미리보기 화면에서는 실행할 수 없어요.</p><p>실제 사이트 <a href="https://ohwin2.github.io/">ohwin2.github.io</a> 에서는<br>이 파란 화면 안에서 바로 실행돼요.</p><p class="sm">아래 ◀ 메뉴 또는 Esc로 돌아가기</p></div>
     <div class="flash" id="flash">LOADING...</div>
   </div>
   <div class="slot" aria-hidden="true"><span></span><span></span></div>
+  <div class="ctrl"><span class="now" id="now"></span><div><button class="btn" id="full" type="button">⛶ 전체화면</button><button class="btn red" id="menu" type="button">◀ 메뉴</button></div></div>
 </main>
 
 <script>
@@ -174,14 +197,52 @@ function show(i,sound){
   if(sound)beep(660);
 }
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+let playing=false;
 function launch(e){
   const g=GAMES[sel];
   beep(523,.08);setTimeout(()=>beep(784,.12),80);setTimeout(()=>beep(1047,.18),160);
-  if(framed){return} // 액자(미리보기) 안에서는 링크 기본 동작으로 새 창에서 엶
   if(e)e.preventDefault();
-  $('flash').classList.add('on');
-  setTimeout(()=>{location.href=g.url},520);
+  if(framed){notice(g);return}
+  const id='play-'+g.en.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  if(!framed&&location.hash!=='#'+id)history.pushState(null,'','#'+id);
+  play(sel);
 }
+function play(i){
+  const g=GAMES[i];playing=true;
+  const sc=$('screen');sc.style.height=sc.offsetHeight+'px'; // 목록 화면 크기 그대로
+  $('flash').classList.add('on');
+  setTimeout(()=>{
+    const f=$('game');
+    f.onload=()=>{$('flash').classList.remove('on');try{f.contentWindow.focus()}catch(err){}f.focus()};
+    f.src=g.url;
+    $('screen').classList.add('play');$('console').classList.add('playing');
+    $('now').innerHTML='';const b=document.createElement('b');b.textContent=String(i+1).padStart(2,'0')+' ';$('now').append(b,document.createTextNode(g.ko+' '+g.en));
+  },450);
+}
+function notice(g){
+  const sc=$('screen');sc.style.height=sc.offsetHeight+'px';playing=true;
+  sc.classList.add('play','note');$('console').classList.add('playing');
+  $('now').textContent=g.ko+' '+g.en;
+  const n=$('note');n.querySelector('b').textContent=g.ko+' '+g.en;
+  const a=n.querySelector('a');a.href=g.url;a.textContent=g.url.replace('https://','');
+  $('menu').focus({preventScroll:true});
+}
+function toMenu(){
+  if(!playing)return;
+  playing=false;
+  const f=$('game');f.onload=null;f.src='about:blank';
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  $('screen').classList.remove('play','note');$('screen').style.height='';$('console').classList.remove('playing');$('flash').classList.remove('on');
+  links[sel].focus({preventScroll:true});beep(392,.08);
+}
+$('menu').addEventListener('click',()=>{if(!framed&&location.hash)history.back();else toMenu()});
+$('full').addEventListener('click',()=>{const sc=$('screen');try{(sc.requestFullscreen?sc.requestFullscreen():Promise.reject()).then(()=>{try{$('game').contentWindow.focus()}catch(err){}}).catch(()=>{})}catch(err){}});
+function fromHash(){
+  const h=location.hash.replace('#play-','');
+  const i=location.hash.startsWith('#play-')?GAMES.findIndex(g=>g.en.toLowerCase().replace(/[^a-z0-9]+/g,'-')===h):-1;
+  if(i>=0){show(i);if(!playing)play(i)}else toMenu();
+}
+window.addEventListener('popstate',fromHash);
 links.forEach(a=>{
   a.addEventListener('mouseenter',()=>{const i=+a.dataset.i;if(i!==sel)show(i,true)});
   a.addEventListener('focus',()=>{const i=+a.dataset.i;if(i!==sel)show(i,true)});
@@ -189,14 +250,16 @@ links.forEach(a=>{
 });
 $('go').addEventListener('click',launch);
 document.addEventListener('keydown',e=>{
+  if(playing){if(e.key==='Escape'){if(!framed&&location.hash)history.back();else toMenu()}return}
   if(e.repeat&&(e.key==='Enter'||e.key===' '))return;
   if(e.key==='ArrowDown'||e.key==='s'||e.key==='S'){e.preventDefault();show(sel+1,true);links[sel].focus({preventScroll:true})}
   else if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'){e.preventDefault();show(sel-1,true);links[sel].focus({preventScroll:true})}
-  else if(e.key==='Enter'||e.key===' '){e.preventDefault();show(sel);if(framed)links[sel].click();else launch()}
-  else if(/^[1-9]$/.test(e.key)&&+e.key<=GAMES.length){show(+e.key-1,true);if(framed)links[sel].click();else launch()}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();show(sel);launch()}
+  else if(/^[1-9]$/.test(e.key)&&+e.key<=GAMES.length){show(+e.key-1,true);launch()}
 });
-window.addEventListener('pageshow',()=>$('flash').classList.remove('on'));
+window.addEventListener('pageshow',()=>{if(!playing)$('flash').classList.remove('on')});
 show(sel);
+if(location.hash.startsWith('#play-'))fromHash();
 
 const cv=$('stars'),cx=cv.getContext('2d');let st=[];
 function size(){const r=cv.getBoundingClientRect();cv.width=r.width;cv.height=r.height;st=Array.from({length:Math.round(r.width*r.height/5000)},()=>({x:Math.random()*r.width,y:Math.random()*r.height,s:Math.random()<.2?2:1,v:.2+Math.random()*.6}))}
