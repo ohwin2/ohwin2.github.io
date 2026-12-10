@@ -109,7 +109,7 @@ body{margin:0;background:light-dark(#e9e5dc,#121018);color:var(--ink);font:16px/
 .screen.note #note{display:grid}#rwrap{display:none}.screen.err #rwrap{display:block}
 #tip{color:#d6283b}.screen.note #game{display:none!important}
 #game{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;border:0;display:none;z-index:1;background:#000}
-.screen.play{padding:0;min-height:0}
+.screen.play{padding:0;min-height:0;margin-inline:auto}
 body:has(.console.playing){padding:clamp(4px,1.5vw,24px)}
 @media(max-height:520px){.console.playing{padding:8px 10px;border-radius:14px}.console.playing .brand{display:none}.console.playing .ctrl{margin-top:8px}}
 .screen.play #game{display:block}
@@ -117,7 +117,7 @@ body:has(.console.playing){padding:clamp(4px,1.5vw,24px)}
 .screen.play>.head,.screen.play>.wrap,.screen.play>.foot,.screen.play>#stars{display:none}
 .screen.play::after{opacity:.3}.screen.play::before{box-shadow:inset 0 0 36px rgba(0,0,0,.5)}
 .console:fullscreen{width:100%;height:100%;border-radius:0;display:flex;flex-direction:column;padding:10px;background:#1c1a23}
-.console:fullscreen .brand{display:none}.console:fullscreen .screen{flex:1;height:auto!important;min-height:0}.console:fullscreen .ctrl{flex:none}
+.console:fullscreen .brand{display:none}.console:fullscreen .screen{flex:none;margin:auto}.console:fullscreen .ctrl{flex:none;width:100%}
 .ctrl{display:none;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .console.playing .ctrl{display:flex}.console.playing .slot{display:none}
 .ctrl .now{font:10px/1.4 var(--px);color:light-dark(#4a4656,#a19cb4)}
@@ -149,23 +149,23 @@ const GAMES=[
   d:'쿼터뷰 좀비 서바이벌이에요. 탱크로 좀비 사이를 달리며 생존자를 줄줄이 태우고 중앙 대피소까지 구조해요. 조준과 사격은 자동.',
   k:['WASD·방향키 이동','Shift 부스터','P 일시정지'],
   p:['..zz........','..zr........','..zz........','....666.....','...666669999','...66666....','.6666666666.','.6z6z6z6z66.','.9999999999.','.9k9k9k9k9..','..99999999..','............']},
- {ko:'튕겨내',en:'PARRY',url:'https://ohwin2.github.io/parry/',v:'v0.9.2',c:'#5ad1ff',g:'아케이드',
+ {ko:'튕겨내',en:'PARRY',url:'https://ohwin2.github.io/parry/',ratio:360/640,v:'v0.9.2',c:'#5ad1ff',g:'아케이드',
   d:'코어를 방패로 지키면서 날아온 탄을 닿기 직전에 쳐서 쏜 적에게 되돌려 보내고, 판 안에서 레벨 업해 보스를 쓰러뜨려요.',
   k:['마우스·방향키 조준','클릭·Space 튕겨내기','Shift 스킬'],
   p:['....5555....','...555555...','..55777755..','..57777775..','..57777775..','..57777775..','..55777755..','...557755...','....5555....','.....55.....','............','............']},
- {ko:'빵빵',en:'PUFF',url:'https://ohwin2.github.io/puff/',v:'v0.7',c:'#ff7eb6',g:'타이밍',
+ {ko:'빵빵',en:'PUFF',url:'https://ohwin2.github.io/puff/',ratio:360/640,v:'v0.7',c:'#ff7eb6',g:'타이밍',
   d:'누르고 있으면 풍선이 부풀어요. 흔들리고 금이 가기 시작한 터지기 직전에 뗄수록 배율이 높아져요.',
   k:['누르고 있기: 부풀리기','떼기: 점수 확정'],
   p:['....3333....','...333333...','..33w33333..','..3w333333..','..33333333..','..33.33.33..','..33333333..','...333333...','....3333....','.....33.....','.....7......','....7.......']},
- {ko:'반동',en:'KICKSHOT',url:'https://ohwin2.github.io/kickshot/',v:'v0.7.1',c:'#ff9f43',g:'핀볼 슈팅',
+ {ko:'반동',en:'KICKSHOT',url:'https://ohwin2.github.io/kickshot/',ratio:420/720,v:'v0.7.1',c:'#ff9f43',g:'핀볼 슈팅',
   d:'쏜 반대쪽으로 날아가는 반동으로 움직이며 적을 잡아 스테이지를 넘고, 14스테이지 끝의 보스를 쓰러뜨려요.',
   k:['방향키·클릭: 사격','반대로 튕겨 이동','1·2·3 카드'],
   p:['........1...','.......1.1..','........1...','............','...4444.....','..44ww44....','..4w4444....','..444444.2..','..444444.22.','...4444..222','............','............']},
- {ko:'쏙',en:'SLIDE',url:'https://ohwin2.github.io/slide/',v:'v0.4.1',c:'#7be07b',g:'퍼즐',
+ {ko:'쏙',en:'SLIDE',url:'https://ohwin2.github.io/slide/',ratio:360/640,v:'v0.4.1',c:'#7be07b',g:'퍼즐',
   d:'내려오는 격자에서 길이 열린 화살표 블록을 탭해 쏙 빼내요. 방금 열린 블록을 이어 빼면 연쇄, 바닥선에 닿으면 끝.',
   k:['클릭·탭: 블록 빼기','Q·W·E 아이템','1·2·3 카드'],
   p:['............','.6666.8888..','.6w66.8w88..','.66w6.88w8..','.6666.8888..','............','.88888888...','.8www88888..','.8888w8888..','.88888888...','............','............']},
- {ko:'통통',en:'BOUNCE',url:'https://ohwin2.github.io/bounce/',v:'v0.9.1',c:'#ffd23f',g:'저글링',
+ {ko:'통통',en:'BOUNCE',url:'https://ohwin2.github.io/bounce/',ratio:420/740,v:'v0.9.1',c:'#ffd23f',g:'저글링',
   d:'좌우로만 움직이는 통통이로 떨어지는 숫자 공을 받아 올리고, 숫자를 0으로 만들어 연달아 터뜨려요.',
   k:['←→·끌기: 이동','가운데로 받으면 PERFECT'],
   p:['...333......','..33w33.....','..3w3333....','..333333.4..','...3333.444.','.........4..','............','............','............','.9999999999.','.99222222.99','.9999999999.']}
@@ -204,20 +204,37 @@ function show(i,sound){
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 // 상태 머신 (QA LA-001~007·018): 메뉴 / 로딩 / 게임 중 / 미리보기 안내 / 오류
 const ST={MENU:'menu',LOADING:'loading',PLAYING:'playing',NOTICE:'notice',ERROR:'error'};
-let state=ST.MENU,cur=-1,token=0,timer=null,loadTimer=null,returning=false,sndT=[],menuH=0;
+let state=ST.MENU,cur=-1,token=0,timer=null,loadTimer=null,returning=false,sndT=[];
 const slug=g=>g.en.toLowerCase().replace(/[^a-z0-9]+/g,'-');
 function hashIndex(){if(!location.hash.startsWith('#play-'))return -1;const h=location.hash.slice(6);return GAMES.findIndex(g=>slug(g)===h)}
 function startSound(){sndT.forEach(clearTimeout);beep(523,.08);sndT=[setTimeout(()=>beep(784,.12),80),setTimeout(()=>beep(1047,.18),160)]}
 function setNow(i){const n=$('now');n.textContent='';const b=document.createElement('b');b.textContent=String(i+1).padStart(2,'0')+' ';n.append(b,document.createTextNode(GAMES[i].ko+' '+GAMES[i].en))}
 // 게임 화면 높이: 목록 화면 높이를 넘지 않되, 창(주소창 포함 실제 보이는 높이) 안에 게임과 아래 버튼이 모두 들어가게 (LA-013·014·017)
-function fit(){
-  const sc=$('screen');if(!sc.classList.contains('play'))return;
-  if(document.fullscreenElement){sc.style.height='';return}
-  const c=$('console'),above=sc.getBoundingClientRect().top-c.getBoundingClientRect().top,below=c.offsetHeight-above-sc.offsetHeight;
-  const vh=window.visualViewport?visualViewport.height:innerHeight,pad=parseFloat(getComputedStyle(document.body).paddingTop)*2;
-  sc.style.height=Math.max(100,Math.min(menuH,Math.floor(vh-pad-above-below)))+'px';
-  const zoomed=window.visualViewport&&visualViewport.scale>1.01;
-  const top=c.getBoundingClientRect().top+scrollY-pad/2;if(!zoomed&&Math.abs(scrollY-top)>2)scrollTo(0,Math.max(0,top)); // 손가락으로 확대 중엔 스크롤 안 건드림 (LA-031) // 회전 뒤에도 게임기 맨 위로 맞춤
+// 게임 화면 크기: 보이는 공간(창 또는 전체화면)을 최대한 쓰되, 비율이 정해진 게임은 그 비율 그대로
+// (세로 게임은 세로 화면, 늘어나는 게임은 꽉 채움). 평소엔 게임기 폭을 목록 화면 폭(1080) 이하로.
+function fit(force){
+  const sc=$('screen'),c=$('console');
+  if(!sc.classList.contains('play')){c.style.width='';sc.style.width='';return}
+  if(!force&&window.visualViewport&&visualViewport.scale>1.01)return; // 손가락으로 확대 중엔 다시 계산하지 않음 — 확대를 '창이 작아진 것'으로 착각해 게임이 줄던 문제 (LA-045)
+  const fs=document.fullscreenElement===c,g=cur>=0?GAMES[cur]:null;
+  const vv=window.visualViewport,vw=vv?vv.width:innerWidth,vh=vv?vv.height:innerHeight;
+  const pad=fs?0:parseFloat(getComputedStyle(document.body).paddingTop)*2;
+  const cs=getComputedStyle(c),padX=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight);
+  const above=sc.getBoundingClientRect().top-c.getBoundingClientRect().top,below=c.offsetHeight-above-sc.offsetHeight;
+  const bd=sc.offsetWidth-sc.clientWidth; // 화면 테두리(양쪽 합)
+  const big=fs||matchMedia('(display-mode: fullscreen)').matches||(Math.abs(innerHeight-screen.height)<=2&&Math.abs(innerWidth-screen.width)<=2); // ⛶ 버튼 또는 브라우저 전체화면(F11)
+  let aw=Math.min(vw-pad,big?Infinity:1080)-padX-bd;
+  let ah=vh-pad-(fs?parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom)+$('console').querySelector('.ctrl').offsetHeight+12:above+below)-bd;
+  let w=aw,h=ah;
+  if(g&&g.ratio&&(state===ST.LOADING||state===ST.PLAYING)){if(w/h>g.ratio)w=h*g.ratio;else h=w/g.ratio} // 안내·오류 화면은 꽉 채움
+  // 비율을 지킨 채로 최소 크기 적용 (따로따로 늘리면 비율이 깨짐, LA-043·044)
+  const rr=g&&g.ratio&&(state===ST.LOADING||state===ST.PLAYING)?g.ratio:0;
+  h=Math.max(60,Math.floor(h));w=rr?Math.floor(h*rr):Math.max(80,Math.floor(w));
+  sc.style.width=(w+bd)+'px';sc.style.height=(h+bd)+'px';
+  c.style.width=fs?'':Math.min(vw-pad,Math.max(w+bd+padX,460))+'px';
+  if(fs)return;
+  const zoomed=vv&&vv.scale>1.01;
+  const top=c.getBoundingClientRect().top+scrollY-pad/2;if(!zoomed&&Math.abs(scrollY-top)>2)scrollTo(0,Math.max(0,top)); // 손가락으로 확대 중엔 스크롤 안 건드림 (LA-031)
 }
 // 게임이 잘리지 않게: 게임마다 메뉴·설명 창이 들어가는 최소 높이(need)가 있으면,
 // 파란 화면이 그보다 작을 때 게임에는 큰 화면을 주고 통째로 축소해 맞춤 (비율 유지, 잘림 없음)
@@ -238,23 +255,24 @@ function scaleGame(){
     f.style.width=vw+'px';f.style.height=vh+'px';f.style.left=((bw-vw*k)/2)+'px';f.style.transform='scale('+k+')';
   }else{f.style.width='';f.style.height='';f.style.left='';f.style.transform=''}
   f.dataset.scale=k.toFixed(3);
-  if(k<.5&&state!==ST.MENU&&!document.fullscreenElement&&lastK>=.5)tip('⛶ 전체화면으로 보면 더 커요');
+  if(k<.5&&state!==ST.MENU&&!document.fullscreenElement&&lastK>=.5)tip(document.fullscreenEnabled?'⛶ 전체화면으로 보면 더 커요':'화면을 돌리거나 창을 크게 하면 더 커요'); // 전체화면 못 쓰는 브라우저엔 다른 안내 (LA-050)
+  if(k>=.5||document.fullscreenElement)clearTip(); // (LA-049)
   lastK=k;
 }
 let tipT=null;
+function clearTip(){clearTimeout(tipT);tipT=null;$('tip').textContent=''}
 function tip(m){$('tip').textContent=m;clearTimeout(tipT);tipT=setTimeout(()=>{$('tip').textContent=''},4000)} // 게임 이름은 그대로 두고 옆에 잠깐 표시 (LA-041)
 // 화면·위쪽 줄·아래 버튼 줄 크기가 바뀌면 한 프레임에 한 번 fit → scaleGame (LA-026·030)
 let layoutRAF=0;
 function scheduleLayout(){if(layoutRAF)return;layoutRAF=requestAnimationFrame(()=>{layoutRAF=0;fit();scaleGame()})}
 const layoutRO=new ResizeObserver(scheduleLayout);
 [$('screen'),document.querySelector('.ctrl'),document.querySelector('.brand')].forEach(el=>layoutRO.observe(el));
-function enterScreen(){
+function enterScreen(){ // (fit을 강제로)
   const sc=$('screen');
-  if(!sc.classList.contains('play'))menuH=sc.offsetHeight;
   sc.classList.add('play');sc.classList.remove('note','err');$('console').classList.add('playing');
-  fit();
+  fit(true);
 }
-function openGame(i){show(i);cur=i;if(framed)showNotice(i);else play(i)} // 모든 실행 경로가 여기로 (LA-018)
+function openGame(i){clearTip();lastK=1;show(i);cur=i;if(framed)showNotice(i);else play(i)} // 모든 실행 경로가 여기로 (LA-018)
 function launch(e,i){
   if(e&&(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1))return; // 새 탭으로 열기는 브라우저에 맡김 (LA-010)
   if(e)e.preventDefault();
@@ -312,15 +330,16 @@ function showError(i,msg){
   $('flash').classList.remove('on');$('screen').removeAttribute('aria-busy');$('screen').classList.add('note','err');
   fillNote('GAME OVER?',msg+' 인터넷 연결을 확인하고 다시 시도해 주세요.',GAMES[i].url);
   $('retry').focus({preventScroll:true});
+  scheduleLayout(); // 오류 화면은 비율 없이 꽉 채움 (LA-042)
 }
 // 게임 창은 방문 기록을 남기지 않게 replace로 이동 (뒤로 가기가 게임 창에 먹히지 않게)
 function nav(f,u){try{f.contentWindow.location.replace(u)}catch(err){f.src=u}}
 function toMenu(){ // 몇 번 불러도 같은 결과 (LA-001·005)
-  token++;clearTimeout(timer);clearTimeout(loadTimer);sndT.forEach(clearTimeout);
+  token++;clearTimeout(timer);clearTimeout(loadTimer);sndT.forEach(clearTimeout);clearTip();
   const was=state;state=ST.MENU;cur=-1;cancelReturn();
   const f=$('game');f.onload=null;f.inert=false;f.tabIndex=0;if(was!==ST.MENU)nav(f,'about:blank');
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
-  const sc=$('screen');sc.classList.remove('play','note','err','loading');sc.style.height='';sc.removeAttribute('aria-busy');
+  const sc=$('screen');sc.classList.remove('play','note','err','loading');sc.style.height='';sc.style.width='';$('console').style.width='';sc.removeAttribute('aria-busy');
   $('console').classList.remove('playing');$('flash').classList.remove('on');scaleGame();
   if(was!==ST.MENU){links[sel].focus({preventScroll:true});links[sel].scrollIntoView({block:'nearest'});beep(392,.08)}
 }
