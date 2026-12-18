@@ -135,6 +135,8 @@ body:has(.console.playing){padding:clamp(4px,1.5vw,24px)}
 @media(min-width:721px) and (max-height:720px){body:not(:has(.console.playing)){padding:8px}.console:not(.playing){padding:10px 12px}.console:not(.playing) .brand{margin-bottom:6px}.screen:not(.play){padding:12px}.head{margin-bottom:8px}.prev{padding:10px;gap:8px}.art{height:96px}.art svg{width:80px;height:80px}.desc{min-height:0}.keys{gap:4px}.keys li{padding:5px 7px}.foot{margin-top:8px}}
 /* 게임 11개부터: 높이 680 이하 PC 화면(1000×600, 배율 125% 등)은 목록 줄을 40→36px로 한 번 더 줄여 11번째 줄과 아래 안내까지 첫 화면에 들어가게 */
 @media(min-width:721px) and (max-height:680px){.list{gap:2px}.list a{min-height:36px;padding:3px 12px}}
+/* 터치가 주 입력인 기기(가로로 돌린 휴대폰·태블릿)는 위 PC용 압축(40·36px)을 쓰지 않고 터치 크기 50px 유지 (LA-070). 스크롤이 조금 늘어도 옆 게임 잘못 누르기를 막는 쪽 */
+@media(pointer:coarse){.list{gap:6px}.list a{min-height:50px;padding:8px 12px}}
 </style>
     <div class="foot"><span class="hint">↑↓ 선택 · ENTER 시작</span><span>숫자 1~9·0·- 바로 실행</span><span>© 2026 OHWIN2</span></div>
     <iframe id="game" title="게임 화면" allow="autoplay; fullscreen; gamepad" tabindex="0"></iframe>
