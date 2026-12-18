@@ -15,7 +15,7 @@
 <body>
 <canvas id="c"></canvas>
 <script>
-// 끼익 DRIFT — 2026-12-18 — v1.1 (상용 UI·일시정지·설정, 기름 미끄덩, 새 디자인, 부드러운 움직임, 장애물, 1~4차선 변화, 피버, 차 종류, 가상 패드)
+// 끼익 DRIFT — 2026-12-18 — v1.2 (코인, 차 이동 패턴, GPT QA 수정, 좁은 길 갓길 정차, 상용 UI·일시정지·설정, 기름 미끄덩, 새 디자인, 부드러운 움직임, 장애물, 1~4차선 변화, 피버, 차 종류, 가상 패드)
 // 누르는 쪽으로 미끄러지며 커브를 돌고, 손을 떼는 순간 모은 만큼 튀어 나가는 한 손 레이스.
 // 조작: ← → (A L) 또는 화면 왼쪽·오른쪽 누르기. 디버그: D 키 또는 ?debug=1
 'use strict';
@@ -476,8 +476,13 @@ function stepTraffic(g, dt) {
           }
           const lead = mk(d, lane, spd, { pat });
           g.traffic.push(lead);
+          let nCon = pat === 'convoy' ? (el >= PT.convoy.from + 40 && g.rng() < 0.5 ? 2 : 1) : 0;
+          if (nCon) {   // 대열 맨 뒤 자리부터 2차선 이상이어야 함
+            for (let i = Math.max(0, Math.floor((d - PT.convoy.gap * nCon - pts[0].d) / C.ROAD_STEP)); i < pts.length; i += 4) if (pts[i].lm < 2) { nCon = 0; break; }
+            if (!nCon) { pat = 'cruise'; lead.pat = 'cruise'; }
+          }
           if (pat === 'convoy') {
-            const n = el >= PT.convoy.from + 40 && g.rng() < 0.5 ? 2 : 1;
+            const n = nCon;
             for (let i = 1; i <= n; i++) g.traffic.push(mk(d - PT.convoy.gap * i, lane, spd, { pat, col: ['#4cc9ff', '#7dff9a', '#f4f4f4', '#ff6b9a', '#b38cff'][Math.floor(g.rng() * 5)] }));
           } else if (pat === 'pair') {
             const other = lanes.filter((l) => Math.abs(l - lane) > 0.15).reduce((b, l) => (b === null || Math.abs(l - lane) < Math.abs(b - lane)) ? l : b, null);
@@ -496,12 +501,25 @@ function stepTraffic(g, dt) {
       v.smash.vx *= 1 - 1.2 * dt; v.smash.vy *= 1 - 1.2 * dt; v.smash.t += dt; v.d += v.spd * dt;
       continue;
     }
-    v.d += v.spd * dt;
+    // 같은 차선 바로 앞차가 가까우면 그 차 속도에 맞춰 따라감(급정거 차 뒤에서 겹치지 않게)
+    let vs = v.spd;
+    if (!v.exit) for (const u of g.traffic) {
+      if (u === v || u.smash || u.exit || u.d <= v.d || Math.abs(u.lane - v.lane) > 0.3) continue;
+      const Tu = C.TRAFFIC_TYPES[u.kind || 'car'], gap = u.d - v.d, want = 60 + T.len + Tu.len;
+      if (gap < want + 60) vs = Math.min(vs, Math.max(0, (u.vs != null ? u.vs : u.spd) + (gap - want) * 2));
+    }
+    v.vs = vs; v.d += vs * dt;
     if (v.bump > 0) v.bump -= dt;
-    // 앞이 1차선이면 갓길로 빠져 사라짐(지나갈 틈이 없으니)
-    if (!v.done && !v.exit && v.d > car.prog && (roadAtProg(g, v.d + 40, 0).lm || 2) < 2) { v.exit = 0.001; v.exitSide = Math.sign(v.lane) || 1; v.done = true; }
-    if (v.pairB && !v.done && !v.exit && v.d > car.prog && (roadAtProg(g, v.d + 40, 0).lm || 2) < 3) { v.exit = 0.001; v.exitSide = Math.sign(v.lane) || 1; v.done = true; }
-    if (v.exit) { v.exit += dt; v.lane += v.exitSide * 0.8 * dt; }
+    // 앞이 1차선이면(지나갈 틈이 없으니) 비상등을 켜고 갓길로 빠져 멈춰 섬. 사라지지 않고 그 자리에 보임
+    if (!v.done && !v.exit && v.d > car.prog && Math.min(roadAtProg(g, v.d + 40, 0).lm || 2, roadAtProg(g, v.d + 220, 0).lm || 2) < 2) { v.exit = 0.001; v.exitSide = Math.sign(v.lane) || 1; v.done = true; v.spdE = v.spd; }
+    if (v.pairB && !v.done && !v.exit && v.d > car.prog && Math.min(roadAtProg(g, v.d + 40, 0).lm || 2, roadAtProg(g, v.d + 260, 0).lm || 2) < 3) { v.exit = 0.001; v.exitSide = Math.sign(v.lane) || 1; v.done = true; v.spdE = v.spd; }
+    if (v.exit) {
+      v.exit += dt;
+      const pw = roadAtProg(g, v.d, 0).w / 2, den = Math.max(10, pw - C.CAR_R - 6);
+      const tgt = v.exitSide * (pw + (v.kind === 'truck' ? 20 : 15)) / den;   // 길 가장자리 바로 밖(갓길)
+      v.lane += clamp(tgt - v.lane, -1.1 * dt, 1.1 * dt);
+      v.spd = v.spdE * Math.max(0, 1 - v.exit / 1.8);
+    }
     // 급정거 차: 가까워지면 브레이크등 → 잠깐 느려졌다가 다시 감
     if (v.pat === 'brake' && !v.exit && !(v.bump > 0)) {
       const PB = C.TRAFFIC_PATTERNS.brake;
@@ -514,7 +532,7 @@ function stepTraffic(g, dt) {
     }
     if ((v.pat === 'convoy' || v.pat === 'pair') && !v.seen && !v.pairB && v.d > car.prog && v.d - car.prog < 470) { v.seen = true; g.events.push({ type: 'pat', pat: v.pat, x: v.x, y: v.y, v }); }
     // 차선 움직임: 오토바이는 좌우로 오가고, 깜빡이 차는 가까워지면 깜빡이를 켠 뒤 차선을 바꿈
-    if (T.weave && !(v.bump > 0)) v.lane = clamp(v.lane0 + T.weave * Math.sin(v.ph + g.t * 2.2), -0.75, 0.75);
+    if (T.weave && !(v.bump > 0) && !v.exit) v.lane = clamp(v.lane0 + T.weave * Math.sin(v.ph + g.t * 2.2), -0.75, 0.75);
     if (T.swapAt && !v.swapped && !v.done && v.d - car.prog < T.swapAt) {
       v.swapped = true; v.blink = T.blink;
       const pv = roadAtProg(g, v.d, 0), others = laneFracs(pv, Math.max(2, pv.lm)).filter((l) => Math.abs(l - v.lane0) > 0.15);
@@ -522,7 +540,7 @@ function stepTraffic(g, dt) {
       if (others.length) v.laneTo = others.reduce((b, l) => Math.abs(l - myLane) < Math.abs(b - myLane) ? l : b, others[0]);
     }
     if (v.blink > 0) v.blink -= dt;
-    else if (T.swapAt && v.swapped && Math.abs(v.laneTo - v.lane) > 0.001) v.lane += clamp(v.laneTo - v.lane, -1.4 * dt, 1.4 * dt);
+    else if (T.swapAt && v.swapped && !v.exit && Math.abs(v.laneTo - v.lane) > 0.001) v.lane += clamp(v.laneTo - v.lane, -1.4 * dt, 1.4 * dt);
     const p = roadAtProg(g, v.d, v.lane * (roadAtProg(g, v.d, 0).w / 2 - C.CAR_R - 6));
     v.x = p.x; v.y = p.y; v.h = p.h;
     // 길 위의 차가 장애물을 밀어냄(드문 경우)
@@ -544,7 +562,7 @@ function stepTraffic(g, dt) {
         const vxs = Math.sin(car.phi) * car.speed * 0.8 + dx / dl * sp, vys = -Math.cos(car.phi) * car.speed * 0.8 + dy / dl * sp;
         v.smash = { vx: vxs, vy: vys, spin: (g.rng() < 0.5 ? -1 : 1) * (8 + g.rng() * 8), t: 0 };
         v.done = true;
-        const mult = g.chain.n > 0 ? Math.min(C.CHAIN_MAX_MULT, 1 + C.CHAIN_STEP * (g.chain.n - 1)) : 1;
+        const mult = chainMult(g);
         const pts3 = Math.round(C.FEVER_SMASH_PTS * T.pts * mult);
         g.score += pts3; g.stats.driftPts += pts3; g.stats.smash++;
         g.events.push({ type: 'smash', pts: pts3, x: cx, y: cy, col: v.col, kind: v.kind });
@@ -562,10 +580,10 @@ function stepTraffic(g, dt) {
         v.done = true; v.bump = 0.5; v.spd *= 0.85; v.lane = clamp(v.lane - side * 0.25, -0.8, 0.8);
         g.bumpT = g.t; g.stats.bumps++;
         g.events.push({ type: 'bump', kind: v.kind, x: (car.x + cx) / 2, y: (car.y + cy) / 2 });
-      } else if (v.d < car.prog - 30) {
+      } else if (v.d < car.prog - 30 - T.len) {
         v.done = true;
         if (v.minD < C.NEAR_R + C.TRAFFIC_R) {
-          const mult = g.chain.n > 0 ? Math.min(C.CHAIN_MAX_MULT, 1 + C.CHAIN_STEP * (g.chain.n - 1)) : 1;
+          const mult = chainMult(g);
           const pts2 = Math.round(C.NEAR_POINTS * T.pts * mult);
           g.score += pts2; g.stats.driftPts += pts2; g.stats.near++;
           if (g.chain.n > 0) g.chain.timer = C.CHAIN_GAP;
@@ -672,6 +690,8 @@ function releaseDrift(g) {
   d.dir = 0; d.charge = 0; d.lv = 0; d.time = 0; d.perfectNow = false;
 }
 
+// 지금 연속 배율(HUD 배지와 같은 값): 코인·아슬아슬·박살 점수에 곱함
+function chainMult(g) { return g.chain.n > 0 ? Math.min(CONFIG.CHAIN_MAX_MULT, 1 + CONFIG.CHAIN_STEP * g.chain.n) : 1; }
 // 누르는 동안 충전 속도(초당): 도는 속도 × 미끄럼 효율 × 길 방향 효율. 길이 누르는 쪽으로 굽을 때만 모임
 function chargeRate(g, steer) {
   const C = CONFIG, car = g.car;
@@ -800,7 +820,7 @@ function stepGame(g, dt, steer) {
     const dx = o.x - car.x, dy = o.y - car.y, dl = dd || 1, sp = car.speed * 0.9 + 160;
     o.fly = { vx: Math.sin(car.phi) * car.speed * 0.7 + dx / dl * sp, vy: -Math.cos(car.phi) * car.speed * 0.7 + dy / dl * sp, spin: (g.rng() < 0.5 ? -1 : 1) * (7 + g.rng() * 7), t: 0 };
     if (g.fever.t > 0 || (o.kind === 'barrel' && (g.fever.grace > 0 || g.invincible))) {
-      const mult = g.chain.n > 0 ? Math.min(C.CHAIN_MAX_MULT, 1 + C.CHAIN_STEP * (g.chain.n - 1)) : 1;
+      const mult = chainMult(g);
       const base = o.kind === 'barrel' ? C.BARREL_PTS : o.kind === 'crate' ? C.CRATE_PTS : C.CONE_PTS;
       const pts4 = Math.round(base * mult);
       g.score += pts4; g.stats.driftPts += pts4; g.stats.obs.smash++;
@@ -822,7 +842,7 @@ function stepGame(g, dt, steer) {
     if (rg.taken || Math.abs(rg.gi - car.idx) > 12) continue;
     if ((rg.x - car.x) ** 2 + (rg.y - car.y) ** 2 <= C.RING_R * C.RING_R) {
       rg.taken = true; g.stats.rings++;
-      const mult = g.chain.n > 0 ? Math.min(C.CHAIN_MAX_MULT, 1 + C.CHAIN_STEP * (g.chain.n - 1)) : 1;
+      const mult = chainMult(g);
       const pts = Math.round(C.RING_POINTS * mult);
       g.score += pts; g.stats.driftPts += pts;
       if (g.chain.n > 0) g.chain.timer = C.CHAIN_GAP;
@@ -977,7 +997,7 @@ function boot() {
   function loadBest() { try { const v = parseInt(localStorage.getItem(C.BEST_KEY), 10); return Number.isFinite(v) ? v : 0; } catch (e) { return 0; } }
   function saveBest(v) { try { localStorage.setItem(C.BEST_KEY, String(v)); } catch (e) { /* 저장 불가 무시 */ } }
   let best = loadBest();
-  function loadJson(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v && typeof v === 'object' ? Object.assign(d, v) : d; } catch (e) { return d; } }
+  function loadJson(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && typeof v === 'object') for (const key of Object.keys(d)) if (typeof v[key] === typeof d[key] && (typeof d[key] !== 'number' || (Number.isFinite(v[key]) && v[key] >= 0))) d[key] = v[key]; return d; } catch (e) { return d; } }
   function saveJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 불가 무시 */ } }
   const settings = loadJson('kkiik_drift_settings', { sound: true, vib: true, seenHowto: false });
   const rec = loadJson('kkiik_drift_records', { plays: 0, bestTime: 0, maxChain: 0, rings: 0, perfect: 0, fevers: 0, smash: 0, time: 0 });
@@ -1074,6 +1094,7 @@ function boot() {
   const PAD_DEAD = 18;      // 이만큼(화면 px 기준 게임 좌표) 밀어야 방향이 바뀜
   function toView(cx, cy) { return { x: (cx - offX) / scale, y: (cy - offY) / scale }; }
   function padStart(id, cx, cy) {
+    if (pads.size > 0) return;   // 조향은 먼저 댄 손가락 하나만
     const v = toView(cx, cy), s0 = 0;
     pads.set(id, { cx, ax: clamp(v.x, 70, C.VIEW_W - 70), ay: clamp(v.y, 90, C.VIEW_H - 70), side0: s0, dx: 0 });
     touches.set(id, s0); lastTouchSide = s0; lastPadId = id;
@@ -1085,7 +1106,8 @@ function boot() {
     if (touches.get(id) !== sd) { touches.set(id, sd); if (lastPadId === id) lastTouchSide = sd; }
   }
   function padEnd(id) { pads.delete(id); touches.delete(id); if (lastPadId === id) lastPadId = pads.size ? [...pads.keys()].pop() : null; if (touches.size === 0) lastTouchSide = 0; else if (lastPadId != null) lastTouchSide = touches.get(lastPadId); }
-  let swallow = false;   // 시작·재시작에 쓴 누름은 조향으로 치지 않음(손을 한 번 뗄 때까지)
+  let swallow = false;
+  function resetInput() { keys.L = keys.R = false; keys.lastSide = 0; touches.clear(); pads.clear(); lastPadId = null; lastTouchSide = 0; swallow = true; }   // 시작·재시작에 쓴 누름은 조향으로 치지 않음(손을 한 번 뗄 때까지)
   function humanSteer() {
     if (swallow) {
       if (touches.size === 0 && !keys.L && !keys.R) swallow = false;
@@ -1146,11 +1168,13 @@ function boot() {
   }
   function pauseGame() {
     if (state !== 'play' || modal || (game && game.dead)) return;
-    modal = 'pause'; resumeT = 0; keys.L = keys.R = false;
+    modal = 'pause'; resumeT = 0; resetInput(); pressBtn = null;
+    if (game) { const dr = game.drift; dr.dir = 0; dr.charge = 0; dr.lv = 0; dr.time = 0; dr.perfectNow = false; }
     blip(520, 0.08, 'triangle', 0.05, 380);
   }
   window.addEventListener('keydown', (e) => {
     const k = e.key;
+    if (e.repeat) { if (k.startsWith('Arrow') || k === ' ') e.preventDefault(); return; }
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keys.L = true; keys.lastSide = -1; onPress(); e.preventDefault(); }
     if (k === 'ArrowRight' || k === 'l' || k === 'L') { keys.R = true; keys.lastSide = 1; onPress(); e.preventDefault(); }
     if (k === ' ' || k === 'Enter') {
@@ -1164,9 +1188,9 @@ function boot() {
       if (state === 'play' && !modal) pauseGame(); else if (modal === 'pause') uiAction('resume'); else if (modal) uiAction('close');
     }
     if (k === 'r' || k === 'R') { if (state !== 'title') { modal = null; startGame(); } }
-    if (k === 'd' || k === 'D') { if (!e.repeat) dbg.on = !dbg.on; }
-    if (dbg.on && !e.repeat) {
-      if (k === 'i' || k === 'I') { dbg.inv = !dbg.inv; if (game) game.invincible = dbg.inv; }
+    if (k === 'd' || k === 'D') dbg.on = !dbg.on;
+    if (dbg.on) {
+      if (k === 'i' || k === 'I') { dbg.inv = !dbg.inv; if (game) { game.invincible = dbg.inv; if (dbg.inv) game.cheat = true; } }
       if (k === '1' || k === '2' || k === '3' || k === '4') dbg.speedIdx = parseInt(k, 10) - 1;
       if (k === 's' || k === 'S') dbg.fixedSeed = dbg.fixedSeed == null ? 12345 : null;
       if (k === 'b' || k === 'B') dbg.bot = dbg.bot === '' ? 'good' : dbg.bot === 'good' ? 'random' : '';
@@ -1178,7 +1202,7 @@ function boot() {
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keys.L = false; if (keys.R) keys.lastSide = 1; }
     if (k === 'ArrowRight' || k === 'l' || k === 'L') { keys.R = false; if (keys.L) keys.lastSide = -1; }
   });
-  window.addEventListener('blur', () => { keys.L = keys.R = false; touches.clear(); pads.clear(); lastPadId = null; lastTouchSide = 0; pressBtn = null; if (!bot) pauseGame(); });
+  window.addEventListener('blur', () => { resetInput(); pressBtn = null; if (!bot) pauseGame(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && !bot) pauseGame(); });
   function sideOf(clientX) { return clientX < W / 2 ? -1 : 1; }
   function onTouchStart(e) {
@@ -1199,7 +1223,7 @@ function boot() {
   // 마우스(PC 클릭으로도)
   let mouseSide = 0;
   canvas.addEventListener('mousedown', (e) => { if (uiDown('m', e.clientX, e.clientY)) return; padStart('m', e.clientX, e.clientY); onPress(); });
-  window.addEventListener('mousemove', (e) => { if (pads.has('m')) padMove('m', e.clientX); });
+  window.addEventListener('mousemove', (e) => { if (!pads.has('m')) return; if (e.buttons === 0) { padEnd('m'); return; } padMove('m', e.clientX); });
   window.addEventListener('mouseup', (e) => { uiUp('m', e.clientX, e.clientY); if (pads.has('m')) padEnd('m'); });
   window.addEventListener('contextmenu', (e) => e.preventDefault());
   document.addEventListener('gesturestart', (e) => e.preventDefault());
@@ -1208,12 +1232,12 @@ function boot() {
   // ----- 상태 -----
   let overFx = null;
   let state = 'title', game = null, attract = null, attractBot = null, overT = 0, bot = null;
-  let skids = [], particles = [], popups = [], coinFx = [];   // coinFx: 주운 코인이 빙글 돌며 튀어 오름
+  let prevWheels = null, skids = [], particles = [], popups = [], coinFx = [], confetti = [];   // coinFx: 주운 코인이 빙글 돌며 튀어 오름
   let shake = 0, hitstop = 0, flash = 0, newBest = false, perfFlash = 0, boostKick = 0, feverFlash = 0, feverBeat = 0, feverStep = 0;
   const predPts = [];
   const cam = { x: 0, y: 0, zoom: 1 };
   function newSeed() { return dbg.fixedSeed != null ? dbg.fixedSeed : (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0; }
-  function resetFx() { skids = []; particles = []; popups = []; coinFx = []; shake = 0; hitstop = 0; flash = 0; perfFlash = 0; boostKick = 0; banner = null; feverFlash = 0; }
+  function resetFx() { skids = []; particles = []; popups = []; coinFx = []; confetti = []; prevWheels = null; shake = 0; hitstop = 0; flash = 0; perfFlash = 0; boostKick = 0; banner = null; feverFlash = 0; }
   // 구간별 색: 바탕, 점무늬, 길, 연석
   const ZONE_STYLE = {
     normal: { bg: [58, 128, 70], dot: '#4f9a5c', road: '#3b3f4a', shoulder: '#8c7b57', curb: ['#f4f4f4', '#e23d3d'], name: '굽잇길', sub: '' },
@@ -1230,16 +1254,18 @@ function boot() {
   }
   function startGame() {
     game = createGame(newSeed(), { invincible: dbg.inv });
+    game.cheat = !!(dbg.inv || dbg.bot || (dbg.on && dbg.speeds[dbg.speedIdx] !== 1));
     bot = dbg.bot === 'good' ? makeGoodBot({ seed: game.seed }) : dbg.bot === 'random' ? makeRandomBot({ seed: game.seed }) : null;
-    state = 'play'; overT = 0; newBest = false; modal = null; resumeT = 0; fadeT = 0.28; overFx = null;
+    state = 'play'; overT = 0; newBest = false; modal = null; resumeT = 0; fadeT = 0.28; overFx = null; resetInput();
     resetFx(); cam.x = game.car.x; cam.y = game.car.y; cam.zoom = 1;
   }
-  function goTitle() { state = 'title'; game = null; bot = null; fadeT = 0.28; startAttract(); }
+  function goTitle() { state = 'title'; game = null; bot = null; fadeT = 0.28; resetInput(); startAttract(); }
   function endGame(g) {
-    state = 'over'; overT = 0;
+    state = 'over'; overT = 0; resetInput();
     const sc = Math.round(g.score);
-    if (sc > best) { best = sc; newBest = true; saveBest(best); }
-    if (!bot) {
+    const cheat = !!(bot || g.cheat || g.invincible);
+    if (!cheat && sc > best) { best = sc; newBest = true; saveBest(best); }
+    if (!cheat) {
       const st = g.stats;
       rec.plays++; rec.time += g.t; rec.bestTime = Math.max(rec.bestTime, g.t); rec.maxChain = Math.max(rec.maxChain, st.maxChain);
       rec.rings += st.rings; rec.perfect += st.perfect; rec.fevers += st.fevers; rec.smash += st.smash + st.obs.smash;
@@ -1260,7 +1286,6 @@ function boot() {
     const bx = car.x - s * 11, by = car.y + c * 11;
     return [{ x: bx - c * 7, y: by - s * 7 }, { x: bx + c * 7, y: by + s * 7 }];
   }
-  let prevWheels = null;
   function handleEvents(g, live) {
     for (const ev of g.events) {
       if (!live) continue;
@@ -1424,7 +1449,7 @@ function boot() {
         addParticle({ x: w.x, y: w.y, vx: Math.sin(a) * sp, vy: -Math.cos(a) * sp, life: 0.25, t: 0, r: 1.6 + g.drift.lv * 0.5, col: LV_COL[g.drift.lv], kind: 'spark' });
       }
     }
-    if (g.boost.t > 0 && Math.random() < 0.8) {
+    if (g.boost.t > 0 && !g.dead && Math.random() < 0.8) {
       const a = car.th + Math.PI + (Math.random() - 0.5) * 0.4, sp = 140 + Math.random() * 120;
       const bx = car.x - Math.sin(car.th) * 15, by = car.y + Math.cos(car.th) * 15;
       addParticle({ x: bx, y: by, vx: Math.sin(a) * sp, vy: -Math.cos(a) * sp, life: 0.22, t: 0, r: 3 + Math.random() * 3, col: Math.random() < 0.5 ? '#ffd166' : '#ff7b39', kind: 'spark' });
@@ -1885,8 +1910,8 @@ function boot() {
     ctx.globalAlpha = 1;
     // 길 위의 차
     for (const v of g.traffic) {
-      if ((v.smash && v.smash.t > 1) || v.exit > 0.8) continue;
-      ctx.globalAlpha = v.smash ? clamp(1 - v.smash.t, 0, 1) : v.exit ? clamp(1 - v.exit / 0.8, 0, 1) : 1;
+      if (v.smash && v.smash.t > 1) continue;
+      ctx.globalAlpha = v.smash ? clamp(1 - v.smash.t, 0, 1) : 1;
       const kind = v.kind || 'car', rotH = v.h + (v.bump > 0 ? Math.sin(v.bump * 40) * 0.25 * v.bump * 2 : 0);
       if (kind === 'truck') carShadow(v.x, v.y, rotH, 26, 70); else if (kind === 'bike') carShadow(v.x, v.y, rotH, 8, 26); else carShadow(v.x, v.y, rotH, 20, 32);
       ctx.save(); ctx.translate(v.x, v.y); ctx.rotate(rotH);
@@ -1896,6 +1921,12 @@ function boot() {
         ctx.globalCompositeOperation = 'lighter';
         for (const sx of [-rx, rx]) { ctx.fillStyle = RG(ctx, sx, ry + 2, 0, 16, [[0, 'rgba(255,60,50,' + (0.95 * a).toFixed(2) + ')'], [0.35, 'rgba(255,30,30,' + (0.55 * a).toFixed(2) + ')'], [1, 'rgba(255,30,30,0)']]); ctx.beginPath(); ctx.arc(sx, ry + 2, 16, 0, Math.PI * 2); ctx.fill(); }
         ctx.fillStyle = 'rgba(255,240,230,' + (0.9 * a).toFixed(2) + ')'; ctx.fillRect(-rx - 2.5, ry - 1, 5, 2.5); ctx.fillRect(rx - 2.5, ry - 1, 5, 2.5);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      if (v.exit && Math.sin(g.t * 9) > 0) {   // 갓길로 빠지는 차: 비상등(양쪽 노란 불)
+        const ry = kind === 'truck' ? 34 : kind === 'bike' ? 11 : 14, rx = kind === 'truck' ? 11 : kind === 'bike' ? 4 : 10;
+        ctx.globalCompositeOperation = 'lighter';
+        for (const sx of [-rx, rx]) for (const sy of [-ry, ry]) { ctx.fillStyle = RG(ctx, sx, sy, 0, 11, [[0, 'rgba(255,200,0,0.95)'], [1, 'rgba(255,200,0,0)']]); ctx.beginPath(); ctx.arc(sx, sy, 11, 0, Math.PI * 2); ctx.fill(); }
         ctx.globalCompositeOperation = 'source-over';
       }
       if (kind === 'blinker' && v.blink > 0 && Math.sin(g.t * 10) > 0) {
@@ -2075,7 +2106,7 @@ function boot() {
     const W0 = C.VIEW_W, H0 = C.VIEW_H;
     // 점수(오르면 살짝 커짐)
     if (g.score > hudScore + 0.5) hudBump = Math.min(1, hudBump + (g.score - hudScore) / 250);
-    hudScore = g.score; hudBump = Math.max(0, hudBump - 0.06);
+    hudScore = g.score; hudBump = Math.max(0, hudBump - 3.6 * Math.min(0.1, frameDt || 1 / 60));
     txt(fmt(g.score), W0 / 2, 72, Math.round(54 * (1 + 0.14 * hudBump)), '#ffffff', { sw: 9 });
     ctx.font = '800 15px ' + FF; const bt = '★ BEST  ' + fmt(best), bw = measure(bt) + 30;
     ctx.fillStyle = 'rgba(10,14,30,0.55)'; rr(ctx, W0 / 2 - bw / 2, 86, bw, 26, 13); ctx.fill();
@@ -2171,7 +2202,7 @@ function boot() {
     '트럭은 세게 튕기고, 오토바이는 좌우로 흔들려요',
     '깜빡이 켠 차는 곧 차선을 바꿔요',
     '브레이크등이 켜지면 그 차가 곧 느려져요',
-    '나란히 오는 두 대 사이엔 늘 빈 차선이 있어요',
+    '나란히 오는 두 대 옆엔 적어도 한 차선이 비어 있어요',
     '아이템  O 차지 오일 · T 터보 캔 · M 코인 자석',
     '기름을 밟으면 1초 동안 휘청이며 미끄러져요',
     '상자와 콘에 부딪히면 잠깐 느려져요',
@@ -2368,7 +2399,7 @@ function boot() {
     const h = 520, f = modalFrame(h, '이렇게 달려요', LG(ctx, 0, 0, W0, 0, [[0, '#ffb31f'], [1, '#ff6a1f']]), k);
     btnReg('noop', f.px, f.py, f.pw, h);
     const rows = [
-      ['#4cc9ff', '누르는 쪽으로 미끄러지고', '놓으면 부스트!'],
+      ['#4cc9ff', '누른 채 좌우로 밀면 드리프트', '놓으면 부스트!'],
       ['#7dff9a', '점선이 초록일 때 놓으면', 'PERFECT'],
       ['#ff5fd2', '2단 이상 3번 연속이면', 'FEVER!'],
       ['#9b7bff', '보라 기름은 미끄덩', '상자·콘은 느려짐'],
@@ -2455,7 +2486,6 @@ function boot() {
     ctx.restore();
   }
   // 새 최고 기록 꽃가루(화면 좌표)
-  let confetti = [];
   function burstConfetti() {
     const cols = ['#ffd84d', '#ff5fd2', '#4cc9ff', '#7dff9a', '#ff7a1a', '#ffffff'];
     for (let i = 0; i < 90; i++) {
@@ -2627,7 +2657,7 @@ function boot() {
     if (banner) { banner.t += realDt; if (banner.t > 2.0) banner = null; }
     feverFlash = Math.max(0, feverFlash - realDt * 2.5);
     // 피버 비트(0.1초마다 한 칸)
-    if (state === 'play' && game && game.fever.t > 0 && !game.dead) {
+    if (state === 'play' && game && game.fever.t > 0 && !game.dead && !modal && resumeT <= 0) {
       feverBeat += realDt;
       const BASS = [110, 110, 165, 147, 110, 131, 165, 196];
       while (feverBeat >= 0.1) {
