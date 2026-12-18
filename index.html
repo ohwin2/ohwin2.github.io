@@ -136,6 +136,8 @@ body:has(.console.playing){padding:clamp(4px,1.5vw,24px)}
 /* 게임 11개부터: 높이 680 이하 PC 화면(1000×600, 배율 125% 등)은 목록 줄을 40→36px로 한 번 더 줄여 11번째 줄과 아래 안내까지 첫 화면에 들어가게.
    게임 12개부터는 높이 850 이하까지 넓힘(1037×683에서 47px, 1280×721~849에서 117px 넘쳤음). 40px 구간도 900→1040 (LA-071) */
 @media(min-width:721px) and (max-height:850px){.list{gap:2px}.list a{min-height:36px;padding:3px 12px}}
+/* 높이 640 이하(1000×600 등)는 12개가 다 보이도록 32px 줄 (LA-071) */
+@media(min-width:721px) and (max-height:640px){.list{gap:1px}.list a{min-height:32px;padding:2px 12px}.head{margin-bottom:4px}.foot{margin-top:4px}.console:not(.playing) .brand{margin-bottom:2px}}
 /* 터치가 주 입력인 기기(가로로 돌린 휴대폰·태블릿)는 위 PC용 압축(40·36px)을 쓰지 않고 터치 크기 50px 유지 (LA-070). 스크롤이 조금 늘어도 옆 게임 잘못 누르기를 막는 쪽 */
 @media(pointer:coarse){.list{gap:6px}.list a{min-height:50px;padding:8px 12px}}
 </style>
