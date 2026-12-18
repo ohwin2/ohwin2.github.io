@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>케쥬얼 통합팩 11 IN 1</title>
-<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 열한 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
+<title>케쥬얼 통합팩 12 IN 1</title>
+<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 열두 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
@@ -46,7 +46,7 @@ body{margin:0;background:light-dark(#e9e5dc,#121018);color:var(--ink);font:16px/
 .head p{margin:12px 0 0;font:15px/1.4 var(--ko);color:var(--dim)}
 </style>
     <header class="head">
-      <h1>CASUAL <span>11</span> IN 1</h1>
+      <h1>CASUAL <span>12</span> IN 1</h1>
       <p>케쥬얼 통합팩 · 게임을 골라 주세요</p>
     </header>
 
@@ -138,7 +138,7 @@ body:has(.console.playing){padding:clamp(4px,1.5vw,24px)}
 /* 터치가 주 입력인 기기(가로로 돌린 휴대폰·태블릿)는 위 PC용 압축(40·36px)을 쓰지 않고 터치 크기 50px 유지 (LA-070). 스크롤이 조금 늘어도 옆 게임 잘못 누르기를 막는 쪽 */
 @media(pointer:coarse){.list{gap:6px}.list a{min-height:50px;padding:8px 12px}}
 </style>
-    <div class="foot"><span class="hint">↑↓ 선택 · ENTER 시작</span><span>숫자 1~9·0·- 바로 실행</span><span>© 2026 OHWIN2</span></div>
+    <div class="foot"><span class="hint">↑↓ 선택 · ENTER 시작</span><span>숫자 1~9·0·-·= 바로 실행</span><span>© 2026 OHWIN2</span></div>
     <iframe id="game" title="게임 화면" allow="autoplay; fullscreen; gamepad" tabindex="0"></iframe>
     <div class="note" id="note" role="alert"><p id="n1">INSERT COIN?</p><p id="n2"></p><p id="n3"><a id="nlink" href="https://ohwin2.github.io/" target="_blank" rel="noopener">ohwin2.github.io</a></p><p id="rwrap"><button class="btn" id="retry" type="button">↻ 다시 시도</button></p><p class="sm">아래 ◀ 메뉴 또는 Esc로 돌아가기</p></div>
     <div class="flash" id="flash" role="status" aria-live="polite">LOADING...</div>
@@ -193,10 +193,14 @@ const GAMES=[
  {ko:'드르륵',en:'CLICK',url:'https://ohwin2.github.io/click/',ratio:480/800,v:'v1.0',c:'#7d9bff',g:'아케이드',
   d:'솟아오른 키캡을 손가락으로 한 번에 드르륵 훑어 눌러요. 길게 이을수록 점수가 커지고, 빈자리를 건드리면 오타예요.',
   k:['훑기: 키캡 이어 누르기','키보드 1234~ZXCV','빈자리 누르면 오타'],
-  p:['.wwwww......','.wkwkw.9999.','.wwwww.9999.','.88888.9999.','.......9999.','............','.......11111','.9999..1k1k1','.9999..11111','.9999..22222','.9999.......','............']}
+  p:['.wwwww......','.wkwkw.9999.','.wwwww.9999.','.88888.9999.','.......9999.','............','.......11111','.9999..1k1k1','.9999..11111','.9999..22222','.9999.......','............']},
+ {ko:'끼익',en:'DRIFT',url:'https://ohwin2.github.io/drift/',ratio:540/960,v:'v1.2',c:'#c8ff4d',g:'레이싱',
+  d:'화면 왼쪽이나 오른쪽을 누르고 있으면 차가 미끄러지며 돌아요. 오래 버틸수록 부스트가 모이고 초록 궤적에서 떼면 PERFECT! 코인을 줍고 느린 차와 장애물을 피해 끝없이 달려요.',
+  k:['←→·A D·누르기: 드리프트','떼기: 부스트 탈출','P 일시정지'],
+  p:['....1rr1....','...rrrrrr...','..krr77rrk..','..krr77rrk..','...rrrrrr...','...rrrrrr...','..krr77rrk..','..krrrrrrk..','...rrrrrr...','...9....9...','..9......9..','.9........9.']}
 ];
 // 게임 개수 표시는 GAMES 개수로 자동(제목·머리글·숫자키 안내)
-{const n=GAMES.length;document.title='케쥬얼 통합팩 '+n+' IN 1';const h=document.querySelector('h1 span');if(h)h.textContent=n;const f=document.querySelectorAll('.foot span')[1];if(f)f.textContent='숫자 '+(n>=11?'1~9·0·-':n>=10?'1~9·0':'1~'+n)+' 바로 실행'}
+{const n=GAMES.length;document.title='케쥬얼 통합팩 '+n+' IN 1';const h=document.querySelector('h1 span');if(h)h.textContent=n;const f=document.querySelectorAll('.foot span')[1];if(f)f.textContent='숫자 '+(n>=12?'1~9·0·-·=':n>=11?'1~9·0·-':n>=10?'1~9·0':'1~'+n)+' 바로 실행'}
 const PAL={1:'#ffd23f',2:'#ff9f43',3:'#ff6b9d',4:'#ff9f43',5:'#5ad1ff',6:'#7be07b',7:'#e9f6ff',8:'#9b8cff',9:'#c9c6bd',w:'#ffffff',k:'#1a1430',r:'#d6283b',z:'#8fbf5a'};
 const $=id=>document.getElementById(id);
 const list=$('list');
@@ -456,7 +460,7 @@ document.addEventListener('keydown',e=>{
     if(document.activeElement&&document.activeElement.tagName==='BUTTON')return;
     e.preventDefault();const k=links.indexOf(document.activeElement);launch(null,k>=0?k:sel);
   }
-  else if(/^[0-9-]$/.test(e.key)){const n=e.key==='-'?11:e.key==='0'?10:+e.key;if(n<=GAMES.length){e.preventDefault();if(!e.repeat)launch(null,n-1)}} // 10번째 게임은 0 (LA-066), 11번째는 0 옆의 -, 꾹 누른 반복 입력으로 다시 실행 안 함 (LA-064)
+  else if(/^[0-9=-]$/.test(e.key)){const n=e.key==='='?12:e.key==='-'?11:e.key==='0'?10:+e.key;if(n<=GAMES.length){e.preventDefault();if(!e.repeat)launch(null,n-1)}} // 10번째 게임은 0 (LA-066), 11번째는 0 옆의 -, 12번째는 그 옆의 =, 꾹 누른 반복 입력으로 다시 실행 안 함 (LA-064)
 });
 window.addEventListener('pageshow',()=>{if(state===ST.MENU)$('flash').classList.remove('on')});
 show(sel);
