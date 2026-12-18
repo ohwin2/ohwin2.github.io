@@ -174,7 +174,7 @@ function createGame(seed, opts) {
     road: { pts: [], base: 0, gen: { x: 0, y: C.START_BACK, h: 0, d: 0, seg: null, first: true, intro: 0, zone: 'normal', zoneLeft: 0, gi: 0, nextItemD: -1, nextObsD: -1, lnA: C.LANE_START, lnB: C.LANE_START, lnE: 1, lnHold: 0, lnSide: 1 } },
     rings: [], zone: 'normal', traffic: [], trafficT: 0,
     items: [], held: null, magnet: 0, bumpT: -9, obs: [], slick: 0, slide: null, slow: { t: 0, amt: 0 }, orng: mulberry32(((seed >>> 0) ^ 0x51ed2701) >>> 0),
-    wx: { kind: 'clear', show: 'rain', k: 0, left: C.WEATHER.first }, wrng: mulberry32(((seed >>> 0) ^ 0x2545f491) >>> 0),
+    wx: { kind: 'clear', show: 'rain', prev: null, k: 0, left: C.WEATHER.first }, wrng: mulberry32(((seed >>> 0) ^ 0x2545f491) >>> 0),
     fever: { t: 0, at: C.FEVER_CHAIN, grace: 0 }, irng: mulberry32(((seed >>> 0) ^ 0x9e3779b9) >>> 0),
     drift: { dir: 0, charge: 0, lv: 0, time: 0, perfectNow: false },
     snap: { t: 0, h: 0 },
@@ -644,10 +644,11 @@ function predictRelease(g, lv, out) {
   const sp = Math.max(car.speed, baseSpeed(g.t)) * (1 + (C.BOOST_MUL[lv] || 0));
   let ok = true, L = null;
   const n = Math.round(C.PERFECT_T / dt);
+  const gm = (g.zone === 'ice' ? C.ICE_GRIP : 1) * (g.wGrip || 1);   // 손 뗀 뒤 실제 그립과 같게
   if (out) out.length = 0;
   for (let i = 0; i < n; i++) {
     th -= angDiff(th, phi) * Math.min(1, C.AUTO_COUNTER * dt);
-    phi += angDiff(th, phi) * Math.min(1, C.GRIP_NORMAL * dt);
+    phi += angDiff(th, phi) * Math.min(1, C.GRIP_NORMAL * gm * dt);
     x += Math.sin(phi) * sp * dt; y -= Math.cos(phi) * sp * dt;
     L = locatePoint(g, x, y, idx); idx = L.idx;
     if (Math.abs(L.lat) > L.halfW + C.EDGE_GRACE) ok = false;
@@ -765,15 +766,16 @@ function stepGame(g, dt, steer) {
   if (wx.left <= 0) {
     if (wx.kind === 'clear') {
       const ks = Object.keys(WX.kinds), tot = ks.reduce((a, k) => a + WX.kinds[k].w, 0);
-      let r = g.wrng() * tot, pick = ks[0];
-      for (const k of ks) { r -= WX.kinds[k].w; if (r <= 0) { pick = k; break; } }
-      if (pick === wx.show && g.wrng() < 0.6) pick = ks[(ks.indexOf(pick) + 1) % ks.length];   // 같은 날씨 연달아 덜 나오게
-      wx.kind = pick; wx.show = pick; wx.left = WX.on[0] + g.wrng() * (WX.on[1] - WX.on[0]);
+      const pickW = (skip) => { const ks2 = ks.filter((k) => k !== skip), t2 = ks2.reduce((a, k) => a + WX.kinds[k].w, 0); let r = g.wrng() * t2, pk = ks2[0]; for (const k of ks2) { r -= WX.kinds[k].w; if (r <= 0) { pk = k; break; } } return pk; };
+      let pick = pickW(null);
+      if (pick === wx.prev && g.wrng() < 0.6) pick = pickW(wx.prev);   // 같은 날씨 연달아 덜 나오게(처음엔 치우침 없음)
+      wx.kind = pick; wx.show = pick; wx.prev = pick; wx.left = WX.on[0] + g.wrng() * (WX.on[1] - WX.on[0]);
     } else { wx.kind = 'clear'; wx.left = WX.clear[0] + g.wrng() * (WX.clear[1] - WX.clear[0]); }
     g.events.push({ type: 'weather', kind: wx.kind });
   }
   wx.k += clamp((wx.kind === 'clear' ? 0 : 1) - wx.k, -dt / WX.fade, dt / WX.fade);
-  const wGrip = 1 - (1 - WX.kinds[wx.show].grip) * wx.k;
+  const wGrip = 1 - (1 - WX.kinds[wx.show].grip) * wx.k * (1 - slideK) * (g.zone === 'ice' || g.slick > 0 ? 0.5 : 1);
+  g.wGrip = wGrip;
   const grip = wGrip * (steer ? C.GRIP_DRIFT : C.GRIP_NORMAL) * (g.zone === 'ice' ? C.ICE_GRIP : 1) * (g.slick > 0 && g.fever.t <= 0 ? C.PUDDLE_GRIP : 1) * (1 - slideK * (1 - C.OIL_SLIDE.grip));
   car.phi += angDiff(car.th, car.phi) * Math.min(1, grip * dt);
   // PERFECT 스냅: 남은 방향 오차를 짧게 0으로
@@ -1257,7 +1259,7 @@ function boot() {
   const predPts = [];
   const cam = { x: 0, y: 0, zoom: 1 };
   function newSeed() { return dbg.fixedSeed != null ? dbg.fixedSeed : (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0; }
-  function resetFx() { skids = []; particles = []; popups = []; coinFx = []; confetti = []; prevWheels = null; shake = 0; hitstop = 0; flash = 0; perfFlash = 0; boostKick = 0; banner = null; wxBanner = null; feverFlash = 0; }
+  function resetFx() { skids = []; particles = []; popups = []; coinFx = []; confetti = []; prevWheels = null; shake = 0; hitstop = 0; flash = 0; perfFlash = 0; boostKick = 0; banner = null; wxBanner = null; wxT = 0; wxLast = null; wxG.x = 0; wxG.y = 0; feverFlash = 0; }
   // 구간별 색: 바탕, 점무늬, 길, 연석
   const ZONE_STYLE = {
     normal: { bg: [58, 128, 70], dot: '#4f9a5c', road: '#3b3f4a', shoulder: '#8c7b57', curb: ['#f4f4f4', '#e23d3d'], name: '굽잇길', sub: '' },
@@ -1266,6 +1268,7 @@ function boot() {
     ice: { bg: [214, 228, 240], dot: '#eef5fb', road: '#8ea7bf', shoulder: '#b9c9da', curb: ['#ffffff', '#4cc9ff'], name: '빙판', sub: '더 미끄러워요' },
   };
   let banner = null, wxBanner = null;
+  let wxT = 0, wxLast = null; const wxG = { x: 0, y: 0 };   // 날씨 연출 상태(판마다 resetFx에서 처음으로)
   const bgCol = [58, 128, 70];
   function startAttract() {
     attract = createGame((Math.random() * 1e9) >>> 0, { attract: true });
@@ -1426,7 +1429,7 @@ function boot() {
         if (!g.attract) {
           const WB = { rain: ['비가 와요', '조금 미끄러워요', '#8fd3ff'], snow: ['눈이 와요', '더 미끄러워요', '#ffffff'], fog: ['안개가 꼈어요', '앞이 잘 안 보여요', '#d9dde6'], clear: ['날이 갰어요', '', '#ffd84d'] }[ev.kind];
           const nb = { name: WB[0], sub: WB[1], t: 0, raw: true, col: WB[2] };
-          if (!banner || banner.t > 1.2) { banner = nb; wxBanner = null; } else wxBanner = nb;
+          if (!banner) { banner = nb; wxBanner = null; } else wxBanner = nb;
           blip(ev.kind === 'clear' ? 784 : 330, 0.18, 'triangle', 0.05, ev.kind === 'clear' ? 1046 : 262);
         }
       } else if (ev.type === 'zone') {
@@ -2001,6 +2004,10 @@ function boot() {
       }
     }
     ctx.restore();
+  }
+  // 드럼통 경고(안개에 가리지 않게 날씨 위에 그림)
+  function drawBarrelWarn(g) {
+    const car = g.car;
     // 화면 위쪽 밖에 드럼통이 가까이 있으면 경고 표시
     if (!g.dead) for (const o of g.obs) {
       if (o.kind !== 'barrel' || o.hit) continue;
@@ -2012,6 +2019,16 @@ function boot() {
       ctx.globalAlpha = bl;
       ctx.fillStyle = '#d62828'; ctx.beginPath(); ctx.moveTo(wx, wy - 18); ctx.lineTo(wx + 17, wy + 12); ctx.lineTo(wx - 17, wy + 12); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = 'bold 18px ' + FF; ctx.textAlign = 'center'; ctx.fillText('!', wx, wy + 8);
+      ctx.globalAlpha = 1;
+    }
+    // 안개 속 화면 안 드럼통: 빨간 테두리로 보이게
+    const fogK = g.wx && g.wx.show === 'fog' ? g.wx.k : 0;
+    if (fogK > 0.05 && !g.dead) for (const o of g.obs) {
+      if (o.kind !== 'barrel' || o.hit) continue;
+      const scx = (o.x - cam.x) * cam.zoom + C.VIEW_W / 2, scy = (o.y - cam.y) * cam.zoom + C.VIEW_H * 0.55;
+      if (scx < -30 || scx > C.VIEW_W + 30 || scy < -30 || scy > C.VIEW_H + 30) continue;
+      ctx.globalAlpha = fogK * (0.6 + 0.3 * Math.sin(g.t * 10));
+      ctx.strokeStyle = '#ff3b3b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(scx, scy, (o.r || 16) * cam.zoom + 7, 0, Math.PI * 2); ctx.stroke();
       ctx.globalAlpha = 1;
     }
   }
@@ -2281,10 +2298,12 @@ function boot() {
     ctx.beginPath(); ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x, y, x + s, y); ctx.quadraticCurveTo(x, y, x, y + s); ctx.quadraticCurveTo(x, y, x - s, y); ctx.quadraticCurveTo(x, y, x, y - s); ctx.fill();
   }
   // ----- 날씨 그리기(화면 위에 덧그림. 카메라가 움직이면 같이 흘러서 땅에 붙은 느낌) -----
-  // 바닥 물방울만 땅과 같이 움직이고(줌이 바뀌어도 튀지 않게 움직인 만큼만), 내리는 비·눈은 화면에 붙임
-  let wxT = 0, wxG = { x: 0, y: 0 }, wxLast = null;
+  // 날씨 알갱이는 땅과 같이 움직임(줌이 바뀌어도 튀지 않게 카메라가 움직인 만큼만 더함)
   function wmod(a, m) { return ((a % m) + m) % m; }
   function wh(i, s) { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); }   // 알갱이마다 고르게 흩어진 0~1 값
+  const WXR = [], WXS = [], WXP = [];
+  for (let i = 0; i < 150; i++) WXR.push([wh(i, 1), wh(i, 2), 1250 + wh(i, 3) * 400]);
+  for (let i = 0; i < 130; i++) WXS.push([0.9 + wh(i, 4) * 0.2, wh(i, 5), wh(i, 6), 90 + wh(i, 7) * 80, 1.3 + wh(i, 8) * 2.2]);
   function drawWeather(g) {
     const wx = g && g.wx; if (!wx || wx.k < 0.01) return;
     const k = wx.k, kind = wx.show, W0 = C.VIEW_W, H0 = C.VIEW_H;
@@ -2292,10 +2311,12 @@ function boot() {
     let mdx = 0, mdy = 0;
     if (wxLast && wxLast.g === g) { mdx = (cam.x - wxLast.x) * cam.zoom; mdy = (cam.y - wxLast.y) * cam.zoom; }
     if (Math.abs(mdx) > 300 || Math.abs(mdy) > 300) { mdx = 0; mdy = 0; }
+    if (modal || resumeT > 0) { mdx = 0; mdy = 0; }
     wxLast = { g, x: cam.x, y: cam.y };
     wxG.x += mdx; wxG.y += mdy;                                    // 바닥(물웅덩이 동그라미): 땅과 똑같이
-    // 하늘에서 내리는 비·눈은 화면에 붙여서 그림(차가 꺾거나 터보를 써도 옆으로 쓸리지 않고 위에서 아래로 내림)
-    const cx = 0, cy = 0;
+    // 내리는 비·눈도 땅에 붙여 둠: 차가 꺾거나 달리면 길과 똑같이 지나감(화면에 붙어 차를 따라오지 않게).
+    // 위치는 카메라가 '움직인 만큼'만 더해서, 터보로 화면 확대가 바뀌어도 한꺼번에 튀지 않음
+    const cx = wxG.x, cy = wxG.y;
     // 내 차의 화면 위치(안개 구멍·물방울 피하기에 씀)
     const pcx = C.VIEW_W / 2 + (g.car.x - cam.x) * cam.zoom, pcy = C.VIEW_H * 0.55 + (g.car.y - cam.y) * cam.zoom;
     const lum = (bgCol[0] * 0.3 + bgCol[1] * 0.59 + bgCol[2] * 0.11) / 255;   // 바탕 밝기(밤 길이면 어두움)
@@ -2316,18 +2337,18 @@ function boot() {
       ctx.strokeStyle = 'rgba(205,225,255,' + (0.5 * k).toFixed(3) + ')'; ctx.lineWidth = 1.6; ctx.beginPath();
       const n = Math.round((lowFx ? 70 : 150) * k);
       for (let i = 0; i < n; i++) {
-        const bx = wh(i, 1) * (W0 + 60), by = wh(i, 2) * (H0 + 80), sp = 1250 + wh(i, 3) * 400;
+        const R = WXR[i], bx = R[0] * (W0 + 60), by = R[1] * (H0 + 80), sp = R[2];
         const x = wmod(bx - cx - wxT * 260, W0 + 60) - 30, y = wmod(by - cy + wxT * sp, H0 + 80) - 40;
         ctx.moveTo(x, y); ctx.lineTo(x - 7, y + 26);
       }
       ctx.stroke();
     } else if (kind === 'snow') {
       ctx.fillStyle = 'rgba(225,235,255,' + (0.16 * k * (1 - lum * 0.6)).toFixed(3) + ')'; ctx.fillRect(0, 0, W0, H0);
-      const n = Math.round((lowFx ? 60 : 130) * k), P = [];
+      const n = Math.round((lowFx ? 60 : 130) * k), P = WXP; P.length = 0;
       for (let i = 0; i < n; i++) {
-        const z = 0.6 + wh(i, 4) * 0.5, bx = wh(i, 5) * (W0 + 40), by = wh(i, 6) * (H0 + 40);
-        const x = wmod(bx - cx * (z + 0.3) + Math.sin(wxT * 1.3 + i) * 14 - wxT * 30, W0 + 40) - 20, y = wmod(by - cy * (z + 0.3) + wxT * (90 + wh(i, 7) * 80), H0 + 40) - 20;
-        P.push(x, y, 1.3 + wh(i, 8) * 2.2);
+        const S = WXS[i], z = S[0], bx = S[1] * (W0 + 40), by = S[2] * (H0 + 40);
+        const x = wmod(bx - cx * z + Math.sin(wxT * 1.3 + i) * 14 - wxT * 30, W0 + 40) - 20, y = wmod(by - cy * z + wxT * S[3], H0 + 40) - 20;
+        P.push(x, y, S[4]);
       }
       const flakes = (dx, dy, extra) => { ctx.beginPath(); for (let i = 0; i < P.length; i += 3) { ctx.moveTo(P[i] + dx + P[i + 2] + extra, P[i + 1] + dy); ctx.arc(P[i] + dx, P[i + 1] + dy, P[i + 2] + extra, 0, Math.PI * 2); } ctx.fill(); };
       if (lum > 0.45) { ctx.fillStyle = 'rgba(70,95,130,' + (0.45 * k * Math.min(1, (lum - 0.45) * 4)).toFixed(3) + ')'; flakes(0.8, 1.2, 0.6); }
@@ -2339,7 +2360,7 @@ function boot() {
       // 흘러가는 안개 덩어리
       if (!lowFx) for (let i = 0; i < 5; i++) {
         const x = wmod(i * 173 - wxG.x * 0.8 + wxT * 18, W0 + 400) - 200, y = wmod(i * 331 - wxG.y * 0.8, H0 + 400) - 200;
-        ctx.fillStyle = RG(ctx, x, y, 0, 180, [[0, 'rgba(' + fc + ',' + (0.28 * k).toFixed(3) + ')'], [1, 'rgba(' + fc + ',0)']]); ctx.fillRect(x - 180, y - 180, 360, 360);
+        ctx.fillStyle = RG(ctx, x, y, 0, 180, [[0, 'rgba(' + fc + ',' + (0.12 * k).toFixed(3) + ')'], [1, 'rgba(' + fc + ',0)']]); ctx.fillRect(x - 180, y - 180, 360, 360);
       }
     }
   }
@@ -2774,6 +2795,7 @@ function boot() {
     interpBegin(gg, clamp(acc / C.STEP, 0, 1));
     drawWorld(gg);
     drawWeather(gg);
+    drawBarrelWarn(gg);
     drawSpeedFx(gg);
     drawVignette();
     uiBtns = [];
