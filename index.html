@@ -179,7 +179,7 @@ body:has(.console.playing){padding:clamp(4px,1.5vw,24px)}
 //   다시 보이게 하려면 그 이름을 지우면 돼요. 비워 두면([]) 12개 모두 보여요.
 // 숨긴 게임은 목록·숫자 바로 실행 키·#play- 주소·'N IN 1' 개수·아래 숫자키 안내에서 모두 빠지고,
 // 번호(01, 02…)와 숫자키는 남은 게임끼리 위에서부터 다시 매겨져요. 게임 파일 자체는 그대로 남아요.
-const HIDE=[];
+const HIDE=['HOOD','ZOMBIE TANK','PARRY','PUFF','KICKSHOT','BOUNCE','SAND','MUNCH']; // 지금은 쏙·싹둑·드르륵·끼익만 보이게
 const ALL_GAMES=[
  {ko:'후드 모험가',en:'HOOD',url:'https://ohwin2.github.io/hood-adventure/',need:{h:650,w:360},v:'MULTI',c:'#b49cff',g:'로그라이크',
   d:'2D 픽셀 로그라이크 플랫포머예요. 스테이지를 깨며 코인을 모으고, 무기 상성을 읽어 몬스터를 잡고, 뽑기로 외모를 모아요. 멀티플레이 버전.',
