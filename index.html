@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>케쥬얼 통합팩 10 IN 1</title>
-<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 열 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
+<title>케쥬얼 통합팩 11 IN 1</title>
+<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 열한 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
@@ -46,7 +46,7 @@ body{margin:0;background:light-dark(#e9e5dc,#121018);color:var(--ink);font:16px/
 .head p{margin:12px 0 0;font:15px/1.4 var(--ko);color:var(--dim)}
 </style>
     <header class="head">
-      <h1>CASUAL <span>10</span> IN 1</h1>
+      <h1>CASUAL <span>11</span> IN 1</h1>
       <p>케쥬얼 통합팩 · 게임을 골라 주세요</p>
     </header>
 
@@ -129,12 +129,14 @@ body:has(.console.playing){padding:clamp(4px,1.5vw,24px)}
 .btn:focus-visible{outline:3px solid var(--sel);outline-offset:3px}
 
 /* 낮은 화면 압축은 기본 규칙보다 뒤에 둬야 덮이지 않음 (LA-069) */
-/* 낮은 PC 화면(노트북 등)에선 목록을 촘촘하게 — 게임 10개가 첫 화면에 다 보이도록. 휴대폰은 터치 크기 50px 유지 */
+/* 낮은 PC 화면(노트북 등)에선 목록을 촘촘하게 — 게임 10~11개가 첫 화면에 다 보이도록. 휴대폰은 터치 크기 50px 유지 */
 @media(min-width:721px) and (max-height:900px){.list{gap:3px}.list a{min-height:40px;padding:4px 12px}.screen:not(.play){padding:clamp(14px,2vw,24px)}.head{margin-bottom:14px}.foot{margin-top:12px}.prev{min-height:0}.desc{min-height:5em}}
 /* 아주 낮은 PC 화면(높이 720 이하, 배율 125%·150% 포함)은 미리보기 장식·여백도 줄임 (LA-067). 글자·버튼 크기는 그대로 */
 @media(min-width:721px) and (max-height:720px){body:not(:has(.console.playing)){padding:8px}.console:not(.playing){padding:10px 12px}.console:not(.playing) .brand{margin-bottom:6px}.screen:not(.play){padding:12px}.head{margin-bottom:8px}.prev{padding:10px;gap:8px}.art{height:96px}.art svg{width:80px;height:80px}.desc{min-height:0}.keys{gap:4px}.keys li{padding:5px 7px}.foot{margin-top:8px}}
+/* 게임 11개부터: 높이 680 이하 PC 화면(1000×600, 배율 125% 등)은 목록 줄을 40→36px로 한 번 더 줄여 11번째 줄과 아래 안내까지 첫 화면에 들어가게 */
+@media(min-width:721px) and (max-height:680px){.list{gap:2px}.list a{min-height:36px;padding:3px 12px}}
 </style>
-    <div class="foot"><span class="hint">↑↓ 선택 · ENTER 시작</span><span>숫자 1~9·0 바로 실행</span><span>© 2026 OHWIN2</span></div>
+    <div class="foot"><span class="hint">↑↓ 선택 · ENTER 시작</span><span>숫자 1~9·0·- 바로 실행</span><span>© 2026 OHWIN2</span></div>
     <iframe id="game" title="게임 화면" allow="autoplay; fullscreen; gamepad" tabindex="0"></iframe>
     <div class="note" id="note" role="alert"><p id="n1">INSERT COIN?</p><p id="n2"></p><p id="n3"><a id="nlink" href="https://ohwin2.github.io/" target="_blank" rel="noopener">ohwin2.github.io</a></p><p id="rwrap"><button class="btn" id="retry" type="button">↻ 다시 시도</button></p><p class="sm">아래 ◀ 메뉴 또는 Esc로 돌아가기</p></div>
     <div class="flash" id="flash" role="status" aria-live="polite">LOADING...</div>
@@ -154,23 +156,23 @@ const GAMES=[
   d:'쿼터뷰 좀비 서바이벌이에요. 탱크로 좀비 사이를 달리며 생존자를 줄줄이 태우고 중앙 대피소까지 구조해요. 조준과 사격은 자동.',
   k:['WASD·방향키 이동','Shift 부스터','P 일시정지'],
   p:['..zz........','..zr........','..zz........','....666.....','...666669999','...66666....','.6666666666.','.6z6z6z6z66.','.9999999999.','.9k9k9k9k9..','..99999999..','............']},
- {ko:'튕겨내',en:'PARRY',url:'https://ohwin2.github.io/parry/',ratio:360/640,v:'v0.9.2',c:'#5ad1ff',g:'아케이드',
+ {ko:'튕겨내',en:'PARRY',url:'https://ohwin2.github.io/parry/',ratio:360/640,v:'v0.13.1',c:'#5ad1ff',g:'아케이드',
   d:'코어를 방패로 지키면서 날아온 탄을 닿기 직전에 쳐서 쏜 적에게 되돌려 보내고, 판 안에서 레벨 업해 보스를 쓰러뜨려요.',
   k:['마우스·방향키 조준','클릭·Space 튕겨내기','Shift 스킬'],
   p:['....5555....','...555555...','..55777755..','..57777775..','..57777775..','..57777775..','..55777755..','...557755...','....5555....','.....55.....','............','............']},
- {ko:'빵빵',en:'PUFF',url:'https://ohwin2.github.io/puff/',ratio:360/640,v:'v0.7',c:'#ff7eb6',g:'타이밍',
+ {ko:'빵빵',en:'PUFF',url:'https://ohwin2.github.io/puff/',ratio:360/640,v:'v0.8.1',c:'#ff7eb6',g:'타이밍',
   d:'누르고 있으면 풍선이 부풀어요. 흔들리고 금이 가기 시작한 터지기 직전에 뗄수록 배율이 높아져요.',
   k:['누르고 있기: 부풀리기','떼기: 점수 확정'],
   p:['....3333....','...333333...','..33w33333..','..3w333333..','..33333333..','..33.33.33..','..33333333..','...333333...','....3333....','.....33.....','.....7......','....7.......']},
- {ko:'반동',en:'KICKSHOT',url:'https://ohwin2.github.io/kickshot/',ratio:420/720,v:'v0.7.1',c:'#ff9f43',g:'핀볼 슈팅',
+ {ko:'반동',en:'KICKSHOT',url:'https://ohwin2.github.io/kickshot/',ratio:420/720,v:'v0.9.1',c:'#ff9f43',g:'핀볼 슈팅',
   d:'쏜 반대쪽으로 날아가는 반동으로 움직이며 적을 잡아 스테이지를 넘고, 14스테이지 끝의 보스를 쓰러뜨려요.',
   k:['방향키·클릭: 사격','반대로 튕겨 이동','1·2·3 카드'],
   p:['........1...','.......1.1..','........1...','............','...4444.....','..44ww44....','..4w4444....','..444444.2..','..444444.22.','...4444..222','............','............']},
- {ko:'쏙',en:'SLIDE',url:'https://ohwin2.github.io/slide/',ratio:360/640,v:'v0.4.1',c:'#7be07b',g:'퍼즐',
+ {ko:'쏙',en:'SLIDE',url:'https://ohwin2.github.io/slide/',ratio:360/640,v:'v0.5.3',c:'#7be07b',g:'퍼즐',
   d:'내려오는 격자에서 길이 열린 화살표 블록을 탭해 쏙 빼내요. 방금 열린 블록을 이어 빼면 연쇄, 바닥선에 닿으면 끝.',
   k:['클릭·탭: 블록 빼기','Q·W·E 아이템','1·2·3 카드'],
   p:['............','.6666.8888..','.6w66.8w88..','.66w6.88w8..','.6666.8888..','............','.88888888...','.8www88888..','.8888w8888..','.88888888...','............','............']},
- {ko:'통통',en:'BOUNCE',url:'https://ohwin2.github.io/bounce/',ratio:420/740,v:'v0.9.1',c:'#ffd23f',g:'저글링',
+ {ko:'통통',en:'BOUNCE',url:'https://ohwin2.github.io/bounce/',ratio:420/740,v:'v1.0.1',c:'#ffd23f',g:'저글링',
   d:'좌우로만 움직이는 통통이로 떨어지는 숫자 공을 받아 올리고, 숫자를 0으로 만들어 연달아 터뜨려요.',
   k:['←→·끌기: 이동','가운데로 받으면 PERFECT'],
   p:['...333......','..33w33.....','..3w3333....','..333333.4..','...3333.444.','.........4..','............','............','............','.9999999999.','.99222222.99','.9999999999.']},
@@ -178,17 +180,21 @@ const GAMES=[
   d:'박자에 맞춰 달려오는 장난감 기차의 화차에 모래를 실어요. 화차 앞이 ▲에 닿을 때 누르고 끝에서 떼고, 양동이 화차는 파란 표식마다 톡톡.',
   k:['누르고 있기: 모래 붓기','화차 끝에서 떼기','양동이: 톡톡 연타'],
   p:['............','....1.......','....1.......','...111......','.r11111111r.','.rrrrrrrrrr.','.r2rrrrrr2r.','.rrrrrrrrrr.','..k9k..k9k..','..kkk..kkk..','999999999999','.9..9..9..9.']},
- {ko:'아작',en:'MUNCH',url:'https://ohwin2.github.io/munch/',ratio:360/640,v:'v0.16',c:'#ffb066',g:'퍼즐',
+ {ko:'아작',en:'MUNCH',url:'https://ohwin2.github.io/munch/',ratio:360/640,v:'v0.17.1',c:'#ffb066',g:'퍼즐',
   d:'같은 색 햄스터 3마리 이상을 맞춰 줄을 세우고 출발시키면, 그림 둘레를 돌며 같은 색 칸을 아작아작 갉아 먹어요. 첫 출발로 다 먹으면 한방!',
   k:['끌기: 햄스터 바꾸기','출발!: 줄 보내기','특수 햄스터 합체'],
   p:['............','..22....22..','.2332..2332.','.2222222222.','222222222222','22kw2222kw22','22kk2222kk22','233222222332','22222kk22222','.2222ww2222.','..22222222..','....1111....']},
  {ko:'싹둑',en:'SNIP',url:'https://ohwin2.github.io/snip/',ratio:480/800,v:'v1.0.2',c:'#ff6b8a',g:'액션',
   d:'달리는 가위를 탭해 종이 안으로 넣고, 또 탭하면 오른쪽으로 꺾어 색종이를 오려요. 벌레가 든 조각을 잘라 내 잡되, 자르는 선을 밟히면 실패.',
   k:['탭: 종이 안으로','또 탭: 오른쪽 꺾기','벌레 든 조각 오리기'],
-  p:['.333....333.','3..3....3..3','3..3....3..3','.333....333.','...99..99...','....9999....','.....ww.....','....9999....','...99..99...','..99....99..','.99......99.','99........99']}
+  p:['.333....333.','3..3....3..3','3..3....3..3','.333....333.','...99..99...','....9999....','.....ww.....','....9999....','...99..99...','..99....99..','.99......99.','99........99']},
+ {ko:'드르륵',en:'CLICK',url:'https://ohwin2.github.io/click/',ratio:480/800,v:'v1.0',c:'#7d9bff',g:'아케이드',
+  d:'솟아오른 키캡을 손가락으로 한 번에 드르륵 훑어 눌러요. 길게 이을수록 점수가 커지고, 빈자리를 건드리면 오타예요.',
+  k:['훑기: 키캡 이어 누르기','키보드 1234~ZXCV','빈자리 누르면 오타'],
+  p:['.wwwww......','.wkwkw.9999.','.wwwww.9999.','.88888.9999.','.......9999.','............','.......11111','.9999..1k1k1','.9999..11111','.9999..22222','.9999.......','............']}
 ];
 // 게임 개수 표시는 GAMES 개수로 자동(제목·머리글·숫자키 안내)
-{const n=GAMES.length;document.title='케쥬얼 통합팩 '+n+' IN 1';const h=document.querySelector('h1 span');if(h)h.textContent=n;const f=document.querySelectorAll('.foot span')[1];if(f)f.textContent='숫자 '+(n>=10?'1~9·0':'1~'+n)+' 바로 실행'}
+{const n=GAMES.length;document.title='케쥬얼 통합팩 '+n+' IN 1';const h=document.querySelector('h1 span');if(h)h.textContent=n;const f=document.querySelectorAll('.foot span')[1];if(f)f.textContent='숫자 '+(n>=11?'1~9·0·-':n>=10?'1~9·0':'1~'+n)+' 바로 실행'}
 const PAL={1:'#ffd23f',2:'#ff9f43',3:'#ff6b9d',4:'#ff9f43',5:'#5ad1ff',6:'#7be07b',7:'#e9f6ff',8:'#9b8cff',9:'#c9c6bd',w:'#ffffff',k:'#1a1430',r:'#d6283b',z:'#8fbf5a'};
 const $=id=>document.getElementById(id);
 const list=$('list');
@@ -448,7 +454,7 @@ document.addEventListener('keydown',e=>{
     if(document.activeElement&&document.activeElement.tagName==='BUTTON')return;
     e.preventDefault();const k=links.indexOf(document.activeElement);launch(null,k>=0?k:sel);
   }
-  else if(/^[0-9]$/.test(e.key)){const n=e.key==='0'?10:+e.key;if(n<=GAMES.length){e.preventDefault();if(!e.repeat)launch(null,n-1)}} // 10번째 게임은 0 (LA-066), 꾹 누른 반복 입력으로 다시 실행 안 함 (LA-064)
+  else if(/^[0-9-]$/.test(e.key)){const n=e.key==='-'?11:e.key==='0'?10:+e.key;if(n<=GAMES.length){e.preventDefault();if(!e.repeat)launch(null,n-1)}} // 10번째 게임은 0 (LA-066), 11번째는 0 옆의 -, 꾹 누른 반복 입력으로 다시 실행 안 함 (LA-064)
 });
 window.addEventListener('pageshow',()=>{if(state===ST.MENU)$('flash').classList.remove('on')});
 show(sel);
