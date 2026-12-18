@@ -15,7 +15,7 @@
 <body>
 <canvas id="c"></canvas>
 <script>
-// 끼익 DRIFT — 2026-12-18 — v1.3 (날씨: 비·눈·안개, 터보 때 날씨 튐 수정, 코인, 차 이동 패턴, GPT QA 수정, 좁은 길 갓길 정차, 상용 UI·일시정지·설정, 기름 미끄덩, 새 디자인, 부드러운 움직임, 장애물, 1~4차선 변화, 피버, 차 종류, 가상 패드)
+// 끼익 DRIFT — 2026-12-18 — v1.3 (날씨: 비·눈·안개, 날씨 그리기 다듬기, 코인, 차 이동 패턴, GPT QA 수정, 좁은 길 갓길 정차, 상용 UI·일시정지·설정, 기름 미끄덩, 새 디자인, 부드러운 움직임, 장애물, 1~4차선 변화, 피버, 차 종류, 가상 패드)
 // 누르는 쪽으로 미끄러지며 커브를 돌고, 손을 떼는 순간 모은 만큼 튀어 나가는 한 손 레이스.
 // 조작: ← → (A L) 또는 화면 왼쪽·오른쪽 누르기. 디버그: D 키 또는 ?debug=1
 'use strict';
@@ -1257,7 +1257,7 @@ function boot() {
   const predPts = [];
   const cam = { x: 0, y: 0, zoom: 1 };
   function newSeed() { return dbg.fixedSeed != null ? dbg.fixedSeed : (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0; }
-  function resetFx() { skids = []; particles = []; popups = []; coinFx = []; confetti = []; prevWheels = null; shake = 0; hitstop = 0; flash = 0; perfFlash = 0; boostKick = 0; banner = null; feverFlash = 0; }
+  function resetFx() { skids = []; particles = []; popups = []; coinFx = []; confetti = []; prevWheels = null; shake = 0; hitstop = 0; flash = 0; perfFlash = 0; boostKick = 0; banner = null; wxBanner = null; feverFlash = 0; }
   // 구간별 색: 바탕, 점무늬, 길, 연석
   const ZONE_STYLE = {
     normal: { bg: [58, 128, 70], dot: '#4f9a5c', road: '#3b3f4a', shoulder: '#8c7b57', curb: ['#f4f4f4', '#e23d3d'], name: '굽잇길', sub: '' },
@@ -1265,7 +1265,7 @@ function boot() {
     slalom: { bg: [34, 44, 80], dot: '#2c3a66', road: '#2a2e3a', shoulder: '#3b4262', curb: ['#ececec', '#7b6cff'], name: '슬라럼', sub: '좌우로 코인을 주워요' },
     ice: { bg: [214, 228, 240], dot: '#eef5fb', road: '#8ea7bf', shoulder: '#b9c9da', curb: ['#ffffff', '#4cc9ff'], name: '빙판', sub: '더 미끄러워요' },
   };
-  let banner = null;
+  let banner = null, wxBanner = null;
   const bgCol = [58, 128, 70];
   function startAttract() {
     attract = createGame((Math.random() * 1e9) >>> 0, { attract: true });
@@ -1425,7 +1425,8 @@ function boot() {
       } else if (ev.type === 'weather') {
         if (!g.attract) {
           const WB = { rain: ['비가 와요', '조금 미끄러워요', '#8fd3ff'], snow: ['눈이 와요', '더 미끄러워요', '#ffffff'], fog: ['안개가 꼈어요', '앞이 잘 안 보여요', '#d9dde6'], clear: ['날이 갰어요', '', '#ffd84d'] }[ev.kind];
-          if (!banner || banner.t > 1.2) banner = { name: WB[0], sub: WB[1], t: 0, raw: true, col: WB[2] };
+          const nb = { name: WB[0], sub: WB[1], t: 0, raw: true, col: WB[2] };
+          if (!banner || banner.t > 1.2) { banner = nb; wxBanner = null; } else wxBanner = nb;
           blip(ev.kind === 'clear' ? 784 : 330, 0.18, 'triangle', 0.05, ev.kind === 'clear' ? 1046 : 262);
         }
       } else if (ev.type === 'zone') {
@@ -2280,9 +2281,10 @@ function boot() {
     ctx.beginPath(); ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x, y, x + s, y); ctx.quadraticCurveTo(x, y, x, y + s); ctx.quadraticCurveTo(x, y, x - s, y); ctx.quadraticCurveTo(x, y, x, y - s); ctx.fill();
   }
   // ----- 날씨 그리기(화면 위에 덧그림. 카메라가 움직이면 같이 흘러서 땅에 붙은 느낌) -----
-  // 날씨 알갱이 위치는 카메라가 '움직인 만큼'만 따라감(줌이 바뀌어도 튀지 않게, 터보 땐 너무 빨리 쓸려가지 않게)
-  let wxT = 0, wxG = { x: 0, y: 0 }, wxA = { x: 0, y: 0 }, wxLast = null;
+  // 바닥 물방울만 땅과 같이 움직이고(줌이 바뀌어도 튀지 않게 움직인 만큼만), 내리는 비·눈은 화면에 붙임
+  let wxT = 0, wxG = { x: 0, y: 0 }, wxLast = null;
   function wmod(a, m) { return ((a % m) + m) % m; }
+  function wh(i, s) { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); }   // 알갱이마다 고르게 흩어진 0~1 값
   function drawWeather(g) {
     const wx = g && g.wx; if (!wx || wx.k < 0.01) return;
     const k = wx.k, kind = wx.show, W0 = C.VIEW_W, H0 = C.VIEW_H;
@@ -2292,9 +2294,11 @@ function boot() {
     if (Math.abs(mdx) > 300 || Math.abs(mdy) > 300) { mdx = 0; mdy = 0; }
     wxLast = { g, x: cam.x, y: cam.y };
     wxG.x += mdx; wxG.y += mdy;                                    // 바닥(물웅덩이 동그라미): 땅과 똑같이
-    const am = 0.45, lim = 5;                                       // 하늘에서 내리는 것: 절반만, 한 장면에 최대 5px
-    wxA.x += clamp(mdx * am, -lim, lim); wxA.y += clamp(mdy * am, -lim, lim);
-    const cx = wxA.x, cy = wxA.y;
+    // 하늘에서 내리는 비·눈은 화면에 붙여서 그림(차가 꺾거나 터보를 써도 옆으로 쓸리지 않고 위에서 아래로 내림)
+    const cx = 0, cy = 0;
+    // 내 차의 화면 위치(안개 구멍·물방울 피하기에 씀)
+    const pcx = C.VIEW_W / 2 + (g.car.x - cam.x) * cam.zoom, pcy = C.VIEW_H * 0.55 + (g.car.y - cam.y) * cam.zoom;
+    const lum = (bgCol[0] * 0.3 + bgCol[1] * 0.59 + bgCol[2] * 0.11) / 255;   // 바탕 밝기(밤 길이면 어두움)
     if (kind === 'rain') {
       ctx.fillStyle = 'rgba(24,38,72,' + (0.24 * k).toFixed(3) + ')'; ctx.fillRect(0, 0, W0, H0);
       // 바닥 물방울 동그라미
@@ -2304,34 +2308,38 @@ function boot() {
         const ph = wmod(wxT * 1.6 + i * 0.137, 1), slot = Math.floor(wxT * 1.6 + i * 0.137);
         const hx = Math.sin(i * 12.9898 + slot * 78.233) * 43758.5453, hy = Math.sin(i * 39.346 + slot * 11.135) * 24634.6345;
         const x = wmod(hx - wxG.x, W0), y = wmod(hy - wxG.y, H0), r = 2 + ph * 9;
-        ctx.globalAlpha = 1 - ph; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
+        if (Math.abs(x - pcx) < 34 && Math.abs(y - pcy) < 40) continue;   // 내 차 위엔 안 그림
+        ctx.globalAlpha = Math.min(1, ph * 6) * (1 - ph); ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.globalAlpha = 1;
       // 빗줄기
       ctx.strokeStyle = 'rgba(205,225,255,' + (0.5 * k).toFixed(3) + ')'; ctx.lineWidth = 1.6; ctx.beginPath();
       const n = Math.round((lowFx ? 70 : 150) * k);
       for (let i = 0; i < n; i++) {
-        const bx = (i * 97.13) % (W0 + 60), by = (i * 211.7) % (H0 + 80), sp = 1300 + (i % 7) * 90;
+        const bx = wh(i, 1) * (W0 + 60), by = wh(i, 2) * (H0 + 80), sp = 1250 + wh(i, 3) * 400;
         const x = wmod(bx - cx - wxT * 260, W0 + 60) - 30, y = wmod(by - cy + wxT * sp, H0 + 80) - 40;
         ctx.moveTo(x, y); ctx.lineTo(x - 7, y + 26);
       }
       ctx.stroke();
     } else if (kind === 'snow') {
-      ctx.fillStyle = 'rgba(225,235,255,' + (0.16 * k).toFixed(3) + ')'; ctx.fillRect(0, 0, W0, H0);
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.9 * k).toFixed(3) + ')';
-      const n = Math.round((lowFx ? 60 : 130) * k);
+      ctx.fillStyle = 'rgba(225,235,255,' + (0.16 * k * (1 - lum * 0.6)).toFixed(3) + ')'; ctx.fillRect(0, 0, W0, H0);
+      const n = Math.round((lowFx ? 60 : 130) * k), P = [];
       for (let i = 0; i < n; i++) {
-        const z = 0.6 + (i % 5) * 0.12, bx = (i * 113.7) % (W0 + 40), by = (i * 173.3) % (H0 + 40);
-        const x = wmod(bx - cx * (z + 0.3) + Math.sin(wxT * 1.3 + i) * 14 - wxT * 30, W0 + 40) - 20, y = wmod(by - cy * (z + 0.3) + wxT * (90 + (i % 4) * 25), H0 + 40) - 20;
-        ctx.beginPath(); ctx.arc(x, y, 1.4 + (i % 4) * 0.7, 0, Math.PI * 2); ctx.fill();
+        const z = 0.6 + wh(i, 4) * 0.5, bx = wh(i, 5) * (W0 + 40), by = wh(i, 6) * (H0 + 40);
+        const x = wmod(bx - cx * (z + 0.3) + Math.sin(wxT * 1.3 + i) * 14 - wxT * 30, W0 + 40) - 20, y = wmod(by - cy * (z + 0.3) + wxT * (90 + wh(i, 7) * 80), H0 + 40) - 20;
+        P.push(x, y, 1.3 + wh(i, 8) * 2.2);
       }
+      const flakes = (dx, dy, extra) => { ctx.beginPath(); for (let i = 0; i < P.length; i += 3) { ctx.moveTo(P[i] + dx + P[i + 2] + extra, P[i + 1] + dy); ctx.arc(P[i] + dx, P[i + 1] + dy, P[i + 2] + extra, 0, Math.PI * 2); } ctx.fill(); };
+      if (lum > 0.45) { ctx.fillStyle = 'rgba(70,95,130,' + (0.45 * k * Math.min(1, (lum - 0.45) * 4)).toFixed(3) + ')'; flakes(0.8, 1.2, 0.6); }
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.9 * k).toFixed(3) + ')'; flakes(0, 0, 0);
     } else if (kind === 'fog') {
-      const px = W0 / 2, py = H0 * 0.55;
-      ctx.fillStyle = RG(ctx, px, py, 170, 660, [[0, 'rgba(205,210,222,' + (0.08 * k).toFixed(3) + ')'], [0.55, 'rgba(205,210,222,' + (0.5 * k).toFixed(3) + ')'], [1, 'rgba(205,210,222,' + (0.78 * k).toFixed(3) + ')']]); ctx.fillRect(0, 0, W0, H0);
+      const px = pcx + (W0 / 2 - pcx) * 0.45, py = pcy + (H0 * 0.5 - pcy) * 0.45;
+      const fl = clamp((lum - 0.15) / 0.5, 0, 1), fc = Math.round(70 + 140 * fl) + ',' + Math.round(78 + 135 * fl) + ',' + Math.round(100 + 122 * fl);
+      ctx.fillStyle = RG(ctx, px, py, 170, 660, [[0, 'rgba(' + fc + ',' + (0.08 * k).toFixed(3) + ')'], [0.55, 'rgba(' + fc + ',' + (0.5 * k).toFixed(3) + ')'], [1, 'rgba(' + fc + ',' + (0.78 * k).toFixed(3) + ')']]); ctx.fillRect(0, 0, W0, H0);
       // 흘러가는 안개 덩어리
       if (!lowFx) for (let i = 0; i < 5; i++) {
         const x = wmod(i * 173 - wxG.x * 0.8 + wxT * 18, W0 + 400) - 200, y = wmod(i * 331 - wxG.y * 0.8, H0 + 400) - 200;
-        ctx.fillStyle = RG(ctx, x, y, 0, 180, [[0, 'rgba(225,228,236,' + (0.28 * k).toFixed(3) + ')'], [1, 'rgba(225,228,236,0)']]); ctx.fillRect(x - 180, y - 180, 360, 360);
+        ctx.fillStyle = RG(ctx, x, y, 0, 180, [[0, 'rgba(' + fc + ',' + (0.28 * k).toFixed(3) + ')'], [1, 'rgba(' + fc + ',0)']]); ctx.fillRect(x - 180, y - 180, 360, 360);
       }
     }
   }
@@ -2738,6 +2746,7 @@ function boot() {
     shake = Math.max(0, shake - realDt * 30); flash = Math.max(0, flash - realDt * 2);
     perfFlash = Math.max(0, perfFlash - realDt * 3); boostKick = Math.max(0, boostKick - realDt * 1.6);
     if (banner) { banner.t += realDt; if (banner.t > 2.0) banner = null; }
+    if (!banner && wxBanner) { banner = wxBanner; wxBanner = null; }
     feverFlash = Math.max(0, feverFlash - realDt * 2.5);
     // 피버 비트(0.1초마다 한 칸)
     if (state === 'play' && game && game.fever.t > 0 && !game.dead && !modal && resumeT <= 0) {
