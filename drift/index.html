@@ -15,7 +15,7 @@
 <body>
 <canvas id="c"></canvas>
 <script>
-// 끼익 DRIFT — 2026-12-18 — v1.3 (날씨: 비·눈·안개, 날씨 그리기 다듬기, 코인, 차 이동 패턴, GPT QA 수정, 좁은 길 갓길 정차, 상용 UI·일시정지·설정, 기름 미끄덩, 새 디자인, 부드러운 움직임, 장애물, 1~4차선 변화, 피버, 차 종류, 가상 패드)
+// 끼익 DRIFT — 2026-12-18 — v1.3 (큰 화면 해상도 조절, 날씨: 비·눈·안개, 날씨 그리기 다듬기, 코인, 차 이동 패턴, GPT QA 수정, 좁은 길 갓길 정차, 상용 UI·일시정지·설정, 기름 미끄덩, 새 디자인, 부드러운 움직임, 장애물, 1~4차선 변화, 피버, 차 종류, 가상 패드)
 // 누르는 쪽으로 미끄러지며 커브를 돌고, 손을 떼는 순간 모은 만큼 튀어 나가는 한 손 레이스.
 // 조작: ← → (A L) 또는 화면 왼쪽·오른쪽 누르기. 디버그: D 키 또는 ?debug=1
 'use strict';
@@ -1004,12 +1004,14 @@ function boot() {
     bot: params.get('bot') || '', fps: 0, frames: 0, fpsT: 0,
   };
   let W = 0, H = 0, dpr = 1, scale = 1, offX = 0, offY = 0;
+  // 그리는 해상도 상한: 게임 화면 가로가 기기 픽셀로 pxCap을 넘지 않게(폰은 그대로, 태블릿·큰 화면만 낮춤)
+  let pxCap = 900, minDpr = 1;
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth; H = window.innerHeight;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     scale = Math.min(W / C.VIEW_W, H / C.VIEW_H);
     offX = (W - C.VIEW_W * scale) / 2; offY = (H - C.VIEW_H * scale) / 2;
+    dpr = Math.min(window.devicePixelRatio || 1, 2, Math.max(minDpr, pxCap / (C.VIEW_W * scale)));
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
   }
   window.addEventListener('resize', resize);
   resize();
@@ -2722,10 +2724,16 @@ function boot() {
     requestAnimationFrame(frame);
     if (!last) last = now;
     let realDt = Math.min(0.1, (now - last) / 1000); last = now; frameDt = realDt; uiT += realDt;
-    if (!lowFx && state === 'play' && !(dbg.on && dbg.speeds[dbg.speedIdx] !== 1)) {
+    if (state === 'play' && !(dbg.on && dbg.speeds[dbg.speedIdx] !== 1)) {
       dtAvg += (realDt - dtAvg) * 0.05;
       slowT = dtAvg > 1 / 45 ? slowT + realDt : 0;
-      if (slowT > 2.5) lowFx = true;
+      if (slowT > 2.5) {
+        // 느리면 단계적으로 가볍게: 큰 화면 해상도 먼저 → 효과 줄이기 → 해상도 더 낮추기
+        slowT = 0;
+        if (C.VIEW_W * scale * dpr > 895 && pxCap > 720) { pxCap = 720; resize(); }
+        else if (!lowFx) lowFx = true;
+        else if (pxCap > 440) { pxCap = Math.max(432, pxCap * 0.8); minDpr = 0.5; resize(); }
+      }
     }
     dbg.frames++; dbg.fpsT += realDt; if (dbg.fpsT >= 0.5) { dbg.fps = dbg.frames / dbg.fpsT; dbg.frames = 0; dbg.fpsT = 0; }
     const speedMul = dbg.on ? dbg.speeds[dbg.speedIdx] : 1;
