@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>케쥬얼 통합팩 12 IN 1</title>
-<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 열두 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
+<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 열세 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
@@ -136,8 +136,8 @@ body:has(.console.playing){padding:clamp(4px,1.5vw,24px)}
 /* 게임 11개부터: 높이 680 이하 PC 화면(1000×600, 배율 125% 등)은 목록 줄을 40→36px로 한 번 더 줄여 11번째 줄과 아래 안내까지 첫 화면에 들어가게.
    게임 12개부터는 높이 850 이하까지 넓힘(1037×683에서 47px, 1280×721~849에서 117px 넘쳤음). 40px 구간도 900→1040 (LA-071) */
 @media(min-width:721px) and (max-height:850px){.list{gap:2px}.list a{min-height:36px;padding:3px 12px}}
-/* 높이 640 이하(1000×600 등)는 12개가 다 보이도록 32px 줄 (LA-071) */
-@media(min-width:721px) and (max-height:640px){.list{gap:1px}.list a{min-height:32px;padding:2px 12px}.head{margin-bottom:4px}.foot{margin-top:4px}.console:not(.playing) .brand{margin-bottom:2px}}
+/* 높이 660 이하(1000×600 등)는 12~13개가 다 보이도록 32px 줄 (LA-071, 13개일 때 641~654에서 아래 안내가 넘쳐 640→660, LA-073) */
+@media(min-width:721px) and (max-height:660px){.list{gap:1px}.list a{min-height:32px;padding:2px 12px}.head{margin-bottom:4px}.foot{margin-top:4px}.console:not(.playing) .brand{margin-bottom:2px}}
 /* 터치가 주 입력인 기기(가로로 돌린 휴대폰·태블릿)는 위 PC용 압축(40·36px)을 쓰지 않고 터치 크기 50px 유지 (LA-070). 스크롤이 조금 늘어도 옆 게임 잘못 누르기를 막는 쪽 */
 @media(pointer:coarse){.list{gap:6px}.list a{min-height:50px;padding:8px 12px}}
 </style>
@@ -228,7 +228,11 @@ const ALL_GAMES=[
  {ko:'끼익',en:'DRIFT',url:'https://ohwin2.github.io/drift/',ratio:540/960,v:'v1.3',c:'#c8ff4d',g:'레이싱',
   d:'←→ 키를 누르거나 화면을 누른 채 좌우로 밀면 차가 미끄러지며 돌아요. 오래 버틸수록 부스트가 모이고 초록 궤적에서 떼면 PERFECT! 코인을 줍고 느린 차와 장애물을 피해 끝없이 달려요. 비·눈이 오면 조금 더 미끄러워요.',
   k:['←→ 누르기: 드리프트','화면 누른 채 좌우로 밀기','떼기: 부스트 탈출','P 일시정지'],
-  p:['....1rr1....','...rrrrrr...','..9rr77rr9..','..9rr77rr9..','...rrrrrr...','...rrrrrr...','..9rr77rr9..','..9rrrrrr9..','...rrrrrr...','...9....9...','..9......9..','.9........9.']}
+  p:['....1rr1....','...rrrrrr...','..9rr77rr9..','..9rr77rr9..','...rrrrrr...','...rrrrrr...','..9rr77rr9..','..9rrrrrr9..','...rrrrrr...','...9....9...','..9......9..','.9........9.']},
+ {ko:'껑충',en:'KNIGHT',url:'https://ohwin2.github.io/knight/',ratio:360/640,v:'v1.17.1',c:'#b48cff',g:'퍼즐',
+  d:'체스 나이트로 L자 점프해 말을 잡으며, 한 수마다 내려오는 판에서 버텨요. 화살표로 예고된 적의 다음 수를 읽고, 빗금 칸은 피하세요.',
+  k:['점 찍힌 칸 탭: 점프','←→ 고르기 · Space 점프','말을 잡으면 판이 덜 내려옴'],
+  p:['....ww......','...wwww.....','..wwwwww....','.wwkwwwww...','wwwwwwwwww..','wwww..wwww..','.ww...wwww..','......wwww..','.....wwwww..','....wwwwww..','...99999999.','..9999999999']}
 ];
 // 설정 화면(#admin)에서 저장한 값이 있으면 그걸 쓰고, 없으면 위 HIDE를 씀
 let savedHide=null;try{const v=JSON.parse(localStorage.getItem('casualpack_hide'));if(Array.isArray(v))savedHide=v}catch(e){}
@@ -262,7 +266,7 @@ function show(i,sound){
   const pv=$('prev');pv.style.setProperty('--c',g.c);
   $('pic').innerHTML=pix(g.p);
   $('ptag').textContent=g.g;
-  $('pttl').innerHTML='';const t=document.createElement('span');t.textContent=g.en+' · '+g.v+(sel>=9?' · '+'0-='[sel-9]+' 키':'');$('pttl').append(t,document.createTextNode(g.ko+' '+g.en));
+  $('pttl').innerHTML='';const t=document.createElement('span');t.textContent=g.en+' · '+g.v+(sel>=9&&sel<12?' · '+'0-='[sel-9]+' 키':'');$('pttl').append(t,document.createTextNode(g.ko+' '+g.en));
   $('pdesc').textContent=g.d;
   $('pkeys').innerHTML=g.k.map(x=>`<li>${x}</li>`).join('');
   const go=$('go');go.href=g.url;go.setAttribute('aria-label',g.ko+' '+g.en+' 시작');
@@ -444,6 +448,7 @@ function requestMenu(){
   }else{cleanURL();toMenu()}
 }
 function fromHash(){ // 주소가 바뀌면 그 게임으로 (LA-003)
+  if(adminOpen&&location.hash!=='#admin')closeAdmin(); // 뒤로 가기·다른 주소로 설정 화면을 벗어나면 닫음 (LA-074)
   cancelReturn();
   const i=hashIndex();
   if(i<0){toMenu();return}
@@ -526,7 +531,7 @@ $('admin-save').addEventListener('click',()=>{
   try{localStorage.setItem('casualpack_hide',JSON.stringify(off))}catch(e){$('admin-msg').textContent='이 브라우저에선 저장할 수 없어요.';return}
   cleanURL();location.reload(); // 새 설정으로 메뉴를 다시 그림
 });
-window.addEventListener('hashchange',()=>{if(location.hash==='#admin')openAdmin()});
+window.addEventListener('hashchange',()=>{if(location.hash==='#admin')openAdmin();else if(adminOpen)closeAdmin()}); // (LA-074)
 show(sel);
 if(hashIndex()<0&&sel>0)requestAnimationFrame(()=>{if(state===ST.MENU)links[sel].scrollIntoView({block:'nearest'})}); // 저장된 선택이 화면 밖이면 보이게 (LA-061)
 if(hashIndex()>=0)fromHash();else if(location.hash.startsWith('#play-')&&!framed)history.replaceState(null,'',location.pathname+location.search);
