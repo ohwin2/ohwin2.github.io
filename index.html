@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>케쥬얼 통합팩 12 IN 1</title>
-<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 열세 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
+<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 열네 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
@@ -232,7 +232,11 @@ const ALL_GAMES=[
  {ko:'껑충',en:'KNIGHT',url:'https://ohwin2.github.io/knight/',ratio:360/640,v:'v1.17.1',c:'#b48cff',g:'퍼즐',
   d:'체스 나이트로 L자 점프해 말을 잡으며, 한 수마다 내려오는 판에서 버텨요. 화살표로 예고된 적의 다음 수를 읽고, 빗금 칸은 피하세요.',
   k:['점 찍힌 칸 탭: 점프','←→ 고르기 · Space 점프','말을 잡으면 판이 덜 내려옴'],
-  p:['....ww......','...wwww.....','..wwwwww....','.wwkwwwww...','wwwwwwwwww..','wwww..wwww..','.ww...wwww..','......wwww..','.....wwwww..','....wwwwww..','...99999999.','..9999999999']}
+  p:['....ww......','...wwww.....','..wwwwww....','.wwkwwwww...','wwwwwwwwww..','wwww..wwww..','.ww...wwww..','......wwww..','.....wwwww..','....wwwwww..','...99999999.','..9999999999']},
+ {ko:'꽉꽉',en:'RISE',url:'https://ohwin2.github.io/rise/',ratio:450/800,v:'v1.6.1',c:'#5ee0ff',g:'퍼즐',
+  d:'아래 조각 3개를 끌어 8×10 판에 놓고 가로줄을 채워 지워요. 몇 수마다 바닥에서 회색 줄이 올라오니, 두 줄 이상 한 번에 지워 와르르 연쇄로 버티세요.',
+  k:['조각 끌어 놓기','가로줄 채우면 지워짐','2줄 이상: 와르르 연쇄'],
+  p:['............','.11.........','.11....55...','.......55...','..rr...55...','..rr........','33333333.333','22.222222222','999999.99999','99999999.999','9.9999999999','............']}
 ];
 // 설정 화면(#admin)에서 저장한 값이 있으면 그걸 쓰고, 없으면 위 HIDE를 씀
 let savedHide=null;try{const v=JSON.parse(localStorage.getItem('casualpack_hide'));if(Array.isArray(v))savedHide=v}catch(e){}
