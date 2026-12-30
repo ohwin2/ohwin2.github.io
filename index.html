@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>케쥬얼 통합팩 12 IN 1</title>
-<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 열아홉 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
+<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 스무 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
@@ -256,7 +256,11 @@ const ALL_GAMES=[
  {ko:'셋셋',en:'TRIO',url:'https://ohwin2.github.io/trio/',ratio:450/760,need:{h:568,w:320},v:'v1.2.2',c:'#7be07b',g:'퍼즐',
   d:'같은 말랑이 셋을 붙이면 다음 친구로 자라요. 새 친구를 만나면 작은 친구는 졸업! 알에서 우주대왕까지, 100단계 친구를 모두 만나 보세요.',
   k:['칸을 눌렀다 떼면 놓기','방향키 · Space 놓기','S: 보관함'],
-  p:['...zz..zz...','....zzzz....','...666666...','..66666666..','..6k6666k6..','..6k6666k6..','..63666636..','..66666666..','............','.5...5...5..','5k5.5k5.5k5.','555.555.555.']}
+  p:['...zz..zz...','....zzzz....','...666666...','..66666666..','..6k6666k6..','..6k6666k6..','..63666636..','..66666666..','............','.5...5...5..','5k5.5k5.5k5.','555.555.555.']},
+ {ko:'꾸물',en:'WORM',url:'https://ohwin2.github.io/worm/',ratio:420/740,need:{h:568,w:320},v:'v1.1.2',c:'#a6e34f',g:'퍼즐',
+  d:'애벌레의 몸길이를 열매로 늘이고 줄여 구덩이와 문을 지나요. 보석을 모두 모으면 굴이 열려요. 정원 10곳, 1,000개 스테이지에 도전해 보세요.',
+  k:['칸 탭 · 밀기: 이동','방향키 · Z 되돌리기','H: 힌트'],
+  p:['.......2..2.','........zz..','.......6666.','......6w66w6','......6k66k6','......666666','.zz....6666.','z66z..z66z..','6666zz6666..','6666666666..','.66..6666...','999999999999']}
 ];
 // 설정 화면(#admin)에서 저장한 값이 있으면 그걸 쓰고, 없으면 위 HIDE를 씀
 let savedHide=null;try{const v=JSON.parse(localStorage.getItem('casualpack_hide'));if(Array.isArray(v))savedHide=v}catch(e){}
