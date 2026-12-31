@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>케쥬얼 통합팩 13 IN 1</title>
-<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 스물한 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
+<title>케쥬얼 통합팩 14 IN 1</title>
+<meta name="claude:search" content="옛날 게임기 통합팩(멀티 카트리지) 선택 화면처럼 만든 게임 런처 페이지. 화살표와 엔터, 숫자 키 또는 터치로 스물두 개의 웹 게임 중 하나를 골라 바로 실행한다. 어두운 남색 브라운관 화면에 도트 글꼴, 깜빡이는 커서, 픽셀 아이콘과 8비트 효과음이 있다. 99 in 1 카트리지, 게임 모음집, 런처 메뉴.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
@@ -138,6 +138,8 @@ body:has(.console.playing){padding:clamp(4px,1.5vw,24px)}
 @media(min-width:721px) and (max-height:880px){.list{gap:2px}.list a{min-height:36px;padding:3px 12px}}
 /* 높이 660 이하(1000×600 등)는 12~13개가 다 보이도록 32px 줄 (LA-071, 13개일 때 641~654에서 아래 안내가 넘쳐 640→660, LA-073) */
 @media(min-width:721px) and (max-height:710px){.list{gap:0}.list a{min-height:30px;padding:1px 12px}.head{margin-bottom:4px}.foot{margin-top:4px}.console:not(.playing) .brand{margin-bottom:2px}}
+/* 게임이 늘어 첫 화면에서 넘칠 때만 목록 줄을 자동으로 줄임(24px까지, fitRows). LA-075 */
+@media(min-width:721px) and (pointer:fine){.list.fit a{min-height:var(--row);padding-block:0}}
 /* 터치가 주 입력인 기기(가로로 돌린 휴대폰·태블릿)는 위 PC용 압축(40·36px)을 쓰지 않고 터치 크기 50px 유지 (LA-070). 스크롤이 조금 늘어도 옆 게임 잘못 누르기를 막는 쪽 */
 @media(pointer:coarse){.list{gap:6px}.list a{min-height:50px;padding:8px 12px}}
 </style>
@@ -264,7 +266,11 @@ const ALL_GAMES=[
  {ko:'슝',en:'ARROW',url:'https://ohwin2.github.io/arrow/',ratio:420/740,need:{h:568,w:320},v:'v2.2.3',c:'#ff6b9d',g:'퍼즐',
   d:'화살을 누르면 슝! 같은 색은 꼬치처럼 꿰어 한 방에 날려요. 정해진 횟수 안에 판을 비우면 다음 판. 하트·고리·나비, 모양이 다른 판이 이어져요.',
   k:['탭: 쏘기','꾹: 미리보기','U: 되돌리기'],
-  p:['.3333333333.','333333333333','333333w33333','333333ww3333','33wwwwwww333','33wwwwwwww33','33wwwwwwww33','33wwwwwww333','333333ww3333','333333w33333','333333333333','.rrrrrrrrrr.']}
+  p:['.3333333333.','333333333333','333333w33333','333333ww3333','33wwwwwww333','33wwwwwwww33','33wwwwwwww33','33wwwwwww333','333333ww3333','333333w33333','333333333333','.rrrrrrrrrr.']},
+ {ko:'퍽퍽',en:'SUMO',url:'https://ohwin2.github.io/sumo/',ratio:420/740,need:{h:568,w:320},v:'v1.0.2',c:'#ff7a5c',g:'액션',
+  d:'당겼다 놓으면 돌진! 상대를 씨름판 밖으로 밀어내고, 적끼리 부딪히면 연쇄가 터져요. 꼬마 떼를 쓸어 내고 10라운드마다 나오는 대장에 도전해 보세요.',
+  k:['당겼다 놓기: 돌진','방향키 · Space','P: 멈춤'],
+  p:['.....kk.....','....kkkk....','..kkkkkkkk..','.krrrrrrrrk.','.w77777777w.','777k7777k777','777k7777k777','737777777737','.7777kk7777.','.rrrrrrrrrr.','..777rr777..','...77rr77...']}
 ];
 // 설정 화면(#admin)에서 저장한 값이 있으면 그걸 쓰고, 없으면 위 HIDE를 씀
 let savedHide=null;try{const v=JSON.parse(localStorage.getItem('casualpack_hide'));if(Array.isArray(v))savedHide=v}catch(e){}
@@ -279,6 +285,12 @@ const $=id=>document.getElementById(id);
 const list=$('list');
 list.innerHTML=GAMES.map((g,i)=>`<li><a href="${g.url}" data-i="${i}" style="--c:${g.c}"><span class="cur">▶</span><span class="no">${String(i+1).padStart(2,'0')}</span><span class="nm">${g.ko}<small>${g.en}</small></span><span class="vr">${g.v}</span></a></li>`).join('');
 const links=[...list.querySelectorAll('a')];
+// 마우스 화면에서 목록이 첫 화면을 넘치면 넘친 만큼만 줄 높이를 줄임. 안 넘치면 아무것도 안 바꿈
+function fitRows(){if($('console').classList.contains('playing'))return;list.classList.remove('fit');if(!matchMedia('(min-width:721px) and (pointer:fine)').matches)return;
+  const root=document.documentElement,over=root.scrollHeight-root.clientHeight;if(over<=0)return;
+  list.style.setProperty('--row',Math.max(24,Math.floor(links[0].offsetHeight-over/links.length))+'px');list.classList.add('fit')}
+let fitT=0;const queueFit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fitRows)};
+addEventListener('resize',queueFit);document.fonts?.ready.then(queueFit);document.fonts?.addEventListener?.('loadingdone',queueFit);new MutationObserver(queueFit).observe($('console'),{attributes:true,attributeFilter:['class']});queueFit();
 let sel=0;
 try{const v=localStorage.getItem('casualpack_sel');if(v!==null){const k=GAMES.findIndex(g=>g.en===v),s=Number(v);if(k>=0)sel=k;else if(/^\d+$/.test(v)&&s<GAMES.length)sel=s}}catch(e){} // 마지막 선택은 게임 이름으로 기억(숨기기로 번호가 바뀌어도 같은 게임). 예전 번호 저장값도 읽음
 
